@@ -1,4 +1,5 @@
-// T2 — Prompt engineering et techniques d'itération
+// T2 — Prompt engineering
+// Identifiants retirés, à ne jamais réutiliser : t2-05 (2026-12-09, remplacée par t2-33).
 export default [
   {
     id: 't2-01', difficulty: 1,
@@ -48,18 +49,6 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Le contexte oriente les choix de l'IA : vocabulaire, niveau de détail, ergonomie, priorités. Une même demande donnera un meilleur résultat si l'IA sait à qui s'adresse l'application.",
-  },
-  {
-    id: 't2-05', difficulty: 2,
-    text: "Vous voulez trois corrections différentes sur trois écrans. Quelle approche limite le plus les régressions ?",
-    options: [
-      "Faire une demande à la fois, puis tester avant de passer à la suivante",
-      "Tout demander dans un seul message très détaillé, puis tester à la fin",
-      "Demander les trois corrections à trois IA différentes en même temps",
-      "Commencer par la correction la plus longue, sans tester les autres écrans"
-    ],
-    correctAnswer: 0,
-    explanation: "Une modification testée à la fois permet de savoir immédiatement laquelle a causé un problème, et de revenir en arrière sans perdre le reste.",
   },
   {
     id: 't2-06', difficulty: 1,
@@ -395,5 +384,17 @@ export default [
     correctAnswer: 3,
     explanation: "Une bibliothèque de prompts éprouvés fait gagner du temps et donne des résultats plus constants sur les tâches récurrentes.",
     glossary: 'Prompting'
+  },
+  {
+    id: 't2-33', difficulty: 2,
+    text: "Votre application de notes prévoit quatre briques : la connexion des utilisateurs, l'espace personnel où chacun retrouve ses notes, une page de présentation publique et un thème sombre. Quelles deux briques vaut-il mieux ne pas développer en même temps ?",
+    options: [
+      "La connexion et l'espace personnel des notes",
+      "La page de présentation et le thème sombre",
+      "La page de présentation et la connexion",
+      "Le thème sombre et l'espace personnel des notes"
+    ],
+    correctAnswer: 0,
+    explanation: "L'espace personnel dépend de la connexion : il affiche les notes de l'utilisateur connecté. Développées ensemble, un bug ne pourrait pas être attribué à l'une ou à l'autre. On construit et on teste la connexion, puis l'espace personnel ; les deux autres briques sont indépendantes."
   }
 ];

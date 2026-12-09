@@ -72,7 +72,7 @@ export function initMobileMenu({ getActiveTab, getUser, counts = {}, onTabChange
           <button class="mobile-nav-item ${activeTab === 'quizz' ? 'active' : ''}" data-tab="quizz">
             <span class="mobile-nav-meta">05</span>
             <span class="mobile-nav-title">Quizz</span>
-            <span class="mobile-nav-count">50Q</span>
+            <span class="mobile-nav-count">35Q</span>
           </button>
 
           <button class="mobile-nav-item ${activeTab === 'tools' ? 'active' : ''}" data-tab="tools">

@@ -7,7 +7,7 @@
 ## Objectif
 
 Entraîner les apprenants à l'épreuve QCM de la certification Vibe Coding (IQ Project) :
-**50 questions, 5 thèmes, réussite à 35/50**, passée sous télésurveillance sur la plateforme IQ.
+**35 questions, 5 thèmes, réussite à 24/35** (mise à jour du 2026-12-09 ; auparavant 50 questions, 35/50), passée sous télésurveillance sur la plateforme IQ.
 
 Thèmes (identifiants internes) :
 
@@ -26,7 +26,7 @@ Thèmes (identifiants internes) :
 3. **Règles de rédaction** (voir § Règles) obligatoires et vérifiées automatiquement.
 4. **Architecture retenue** : banque séparée, 3 modes (entraînement par thème, examen blanc, révision des erreurs), suivi par question, suivi formateur via Supabase.
 5. **Simulation des conditions d'épreuve uniquement en mode examen blanc.** Les autres modes restent des modes d'apprentissage (correction immédiate).
-6. Pas de marge de sécurité au-dessus de 35/50 ; le rythme d'entraînement par séance relève du formateur (hors plateforme).
+6. Pas de marge de sécurité au-dessus de 24/35 ; le rythme d'entraînement par séance relève du formateur (hors plateforme).
 7. Stack inchangée : Vanilla JS ES Modules, zéro dépendance, zéro build. Déploiement : push manuel par l'utilisateur sur `main` → Vercel.
 
 ## Règles de rédaction des questions
@@ -46,7 +46,7 @@ Thèmes (identifiants internes) :
 - [x] Dossier `_private/` ignoré par Git (jamais poussé ni déployé), vérifié avec `git check-ignore`.
 - [x] Questions d'exemple (34) et référentiel de compétences déposés dans `_private/`.
 - [x] Informations manquantes recueillies (voir § Réponses).
-- [x] Paramètres de l'examen blanc fixés : 50 questions, 10 par thème, 45 min, pas de retour arrière.
+- [x] Paramètres de l'examen blanc fixés : 35 questions, 7 par thème, 30 min, pas de retour arrière.
 - [x] Travail sur `main`, commit de départ `8a408c1`.
 
 ## Phase 1 — Modèle de données et outillage ✅ (2026-12-09)
@@ -80,7 +80,7 @@ Thèmes (identifiants internes) :
 - [x] 5 cartes thème (questions vues, taux de réussite, nombre à revoir).
 - [x] Carte examen blanc (meilleur score) + historique des 5 derniers examens.
 - [x] Carte « Revoir mes erreurs » (compteur, état vide).
-- [x] Indicateur de préparation (dernier examen ≥ 35/50 et chaque thème ≥ 70 %).
+- [x] Indicateur de préparation (dernier examen ≥ 24/35 et chaque thème ≥ 70 %).
 - [x] Bandeau de reprise de session, « Revoir le dernier bilan », « Effacer ma progression ».
 
 ### Entraînement par thème
@@ -89,12 +89,12 @@ Thèmes (identifiants internes) :
 - [x] Retour arrière (navigateur de questions, boutons, flèches ←/→). Pas de chrono (décision utilisateur).
 
 ### Examen blanc
-- [x] 50 questions, 10 par thème, sans répétition, ordre et options mélangés.
-- [x] Chrono global 45 min, remise automatique à la fin du temps.
+- [x] 35 questions, 7 par thème, sans répétition, ordre et options mélangés.
+- [x] Chrono global 30 min, remise automatique à la fin du temps.
 - [x] Aucune correction pendant l'épreuve, pas de retour arrière.
 - [x] Écran de consignes, plein écran proposé, mode concentration (en-tête et navigation masqués), sorties d'onglet comptées et signalées.
 - [x] Confirmation avant remise (nombre de questions sans réponse).
-- [x] Bilan : score /50, verdict 35/50, barres par thème avec repère 70 %, correction filtrable (toutes / erreurs).
+- [x] Bilan : score /35, verdict 24/35, barres par thème avec repère 70 %, correction filtrable (toutes / erreurs).
 
 ### Révision des erreurs
 - [x] Questions ratées tous modes confondus ; sortie après 2 réussites consécutives ; correction immédiate.
@@ -129,7 +129,7 @@ Thèmes (identifiants internes) :
 - [x] Recette dans le navigateur (serveur local `tools/serve.mjs`, 2026-12-09) :
   - [x] entraînement : sélection clavier, validation, correction, navigation arrière, bilan ;
   - [x] révision : 7 erreurs → 7 après une réussite → 0 après la deuxième ;
-  - [x] examen blanc : 50 questions uniques, 10 par thème, chrono, mode concentration, pas de navigateur ni de retour, bilan par thème, verdict, indicateur de préparation ;
+  - [x] examen blanc : 35 questions uniques, 7 par thème, chrono, mode concentration, pas de navigateur ni de retour, bilan par thème, verdict, indicateur de préparation ;
   - [x] remise automatique à la fin du temps ;
   - [x] rechargement en plein examen : session et temps restant conservés ;
   - [x] changement d'onglet de la plateforme : chrono en pause, pas de raccourcis fantômes ;
@@ -147,7 +147,7 @@ Thèmes (identifiants internes) :
 ## Réponses et informations (2026-12-09)
 
 ### Format de l'épreuve (provisoire, en attente du CS d'IQ)
-- [x] Durée : **45 min, uniquement en examen blanc**. Aucun chrono en entraînement ni en révision.
+- [x] Durée : **30 min, uniquement en examen blanc**. Aucun chrono en entraînement ni en révision.
 - [x] Retour arrière : **oui** en entraînement et révision, **non** en examen blanc.
 - [x] 4 options par question, **exactement une** bonne réponse, pas de points négatifs.
 - [x] Examen blanc : répartition **équitable** (10 questions par thème), ordre **mélangé**.
@@ -161,7 +161,7 @@ Thèmes (identifiants internes) :
 
 ### Produit
 - [x] Quizz en **libre accès**, persistance locale (`localStorage`).
-- [x] Indicateur de préparation : dernier examen blanc ≥ 35/50 **et** chaque thème ≥ 70 % (pas de marge).
+- [x] Indicateur de préparation : dernier examen blanc ≥ 24/35 **et** chaque thème ≥ 70 % (pas de marge).
 - [x] Rechargement / fermeture : **jamais de perte de données** ; toute session en cours est sauvegardée et proposée à la reprise.
 
 ### Suivi formateur

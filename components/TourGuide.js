@@ -37,7 +37,7 @@ export function initTourGuide(options = {}) {
       targetSelector: '.tab-btn[data-tab="quizz"]',
       fallbackSelector: '#burgerMenuBtn',
       title: '4. Entraînement Quizz',
-      text: 'Entraînez-vous par thème avec correction immédiate, révisez vos erreurs et passez des examens blancs en conditions réelles (50 questions, 45 minutes).',
+      text: 'Entraînez-vous par thème avec correction immédiate, révisez vos erreurs et passez des examens blancs en conditions réelles (35 questions, 30 minutes).',
       placement: 'bottom'
     },
     {

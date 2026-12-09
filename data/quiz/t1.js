@@ -1,4 +1,5 @@
-// T1 — IA générative appliquée au développement d'applications
+// T1 — IA et outils de Vibe Coding
+// Identifiants retirés, à ne jamais réutiliser : t1-18 (2026-12-09).
 export default [
   {
     id: 't1-01', difficulty: 1,
@@ -219,18 +220,6 @@ export default [
     glossary: 'SKILL (compétence agent)'
   },
   {
-    id: 't1-18', difficulty: 3,
-    text: "Vous voulez que le code soit reformaté automatiquement après chaque modification faite par l'agent, sans le lui redemander. Quelle approche est la plus fiable ?",
-    options: [
-      "Le rappeler à l'agent au début de chaque message que vous lui envoyez",
-      "Configurer une action déclenchée automatiquement après chaque modification",
-      "Demander à un sous-agent de surveiller le projet pendant toute la journée",
-      "Reformater le code vous-même à la fin du projet, juste avant la mise en ligne"
-    ],
-    correctAnswer: 1,
-    explanation: "Une consigne peut être oubliée ; une action déclenchée automatiquement par l'outil s'exécute à chaque fois. C'est le principe des automatismes configurables de Claude Code.",
-  },
-  {
     id: 't1-19', difficulty: 1,
     text: "Un modèle multimodal est un modèle capable de…",
     options: [
@@ -287,11 +276,11 @@ export default [
     options: [
       "Parce que l'IA refuse les projets qui comportent plus de dix fichiers",
       "Parce que les fichiers trop longs sont supprimés du projet par l'IA",
-      "Parce que l'IA ne peut prendre en compte qu'une quantité limitée de texte à la fois",
+      "Parce que l'IA ne peut prendre en compte qu'une quantité limitée de tokens à la fois",
       "Parce que chaque fichier doit être validé par l'éditeur du modèle avant d'être lu par l'IA"
     ],
     correctAnswer: 2,
-    explanation: "Tout ce que l'IA lit (messages, fichiers, résultats de commandes) occupe le contexte. Au-delà de sa capacité, elle ne peut pas tout prendre en compte : il faut cibler et découper.",
+    explanation: "Tout ce que l'IA lit (messages, fichiers, résultats de commandes) est découpé en tokens qui occupent le contexte. Au-delà de sa capacité, elle ne peut pas tout prendre en compte : il faut cibler et découper.",
     glossary: 'Contexte (context window)'
   },
   {
@@ -407,5 +396,18 @@ export default [
     correctAnswer: 3,
     explanation: "Une demande vague laisse l'IA choisir seule le périmètre. Elle peut alors faire des changements larges et risqués. Il faut préciser l'écran, le symptôme et ce qu'il ne faut pas toucher.",
     glossary: 'Prompt engineering'
+  },
+  {
+    id: 't1-33', difficulty: 2,
+    text: "Vous voulez que l'IA teste elle-même le parcours d'inscription de votre application en ligne, comme le ferait un utilisateur. Quel type d'outil le permet ?",
+    options: [
+      "Un agent qui pilote un navigateur : il clique, remplit les champs et lit les pages",
+      "Un modèle de génération d'images qui analyse le logo de l'application",
+      "Un correcteur orthographique intégré à l'éditeur de code du projet",
+      "Un service d'hébergement qui redéploie le site à chaque modification"
+    ],
+    correctAnswer: 0,
+    explanation: "Un browser agent ouvre un vrai navigateur et enchaîne les actions d'un utilisateur (clics, saisies, lecture des pages). Il permet de tester un parcours de bout en bout, mais ses constats restent à vérifier.",
+    glossary: 'Browser agent'
   }
 ];

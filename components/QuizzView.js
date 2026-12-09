@@ -2,10 +2,13 @@
 // 3 modes : entraînement par thème, révision des erreurs, examen blanc (seul mode qui simule l'épreuve).
 // Toute la progression est enregistrée localement et reprise après un rechargement.
 import { showToast } from './Toast.js?v=20261209-quiz-v1';
+import { confirmDialog, closeConfirmDialog, isConfirmDialogOpen } from './ConfirmDialog.js?v=20261209-quiz-v12';
 import * as E from './quiz/engine.js?v=20261209-quiz-v1';
 import * as S from './quiz/storage.js?v=20261209-quiz-v1';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
+const REVEAL_DELAY_MS = 1000; // temps de lecture des couleurs avant d'afficher la correction
+const REVEAL_ANIM_MS = 320;
 const MODE_LABELS = { practice: 'Entraînement', review: 'Révision des erreurs', exam: 'Examen blanc' };
 
 function esc(str) {
@@ -36,6 +39,8 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
   let reviewFilter = 'all';
   let visible = false;
   let timerId = null;
+  let revealTimer = null;         // affichage différé de la correction dans le panneau
+  let pendingReveal = null;       // qid dont la correction attend la fin de la temporisation
   let lastTick = 0;
   let tickCount = 0;
   let keyHandler = null;
@@ -113,11 +118,18 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
   // ---------------------------------------------------------------------------
   // Démarrage et fin des sessions
   // ---------------------------------------------------------------------------
-  function confirmReplace() {
+  async function confirmReplace() {
     if (!session) return true;
-    const label = session.mode === 'exam' ? 'un examen blanc' : 'une série';
-    return confirm(`Vous avez ${label} en cours. Le remplacer par une nouvelle session ?` +
-      (session.mode === 'exam' ? "\nL'examen en cours sera abandonné sans être noté." : ''));
+    const isExam = session.mode === 'exam';
+    return confirmDialog({
+      title: isExam ? 'Un examen blanc est en cours' : 'Une série est en cours',
+      message: isExam
+        ? "Si vous lancez une nouvelle session, l'examen en cours sera abandonné sans être noté."
+        : 'Si vous lancez une nouvelle session, la série en cours sera remplacée. Les réponses déjà validées restent enregistrées.',
+      confirmLabel: 'Lancer la nouvelle session',
+      cancelLabel: 'Garder la session en cours',
+      danger: isExam
+    });
   }
 
   function beginSession(newSession) {
@@ -129,15 +141,15 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     render();
   }
 
-  function startPractice(themeId) {
-    if (!confirmReplace()) return;
+  async function startPractice(themeId) {
+    if (!(await confirmReplace())) return;
     beginSession(E.buildPracticeSession(questions, themeId, stats(), config));
   }
 
-  function startReview() {
+  async function startReview() {
     const s = E.buildReviewSession(questions, stats(), config);
     if (!s) { showToast('Aucune question à revoir pour le moment'); return; }
-    if (!confirmReplace()) return;
+    if (!(await confirmReplace())) return;
     beginSession(s);
   }
 
@@ -148,9 +160,10 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     render();
   }
 
-  function startExam() {
-    if (!confirmReplace()) return;
-    const wantsFullscreen = container.querySelector('#quizFullscreen')?.checked;
+  async function startExam() {
+    const wantsFullscreenBox = container.querySelector('#quizFullscreen')?.checked;
+    if (!(await confirmReplace())) return;
+    const wantsFullscreen = wantsFullscreenBox;
     if (wantsFullscreen && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
@@ -164,12 +177,17 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     render();
   }
 
-  function abandon() {
+  async function abandon() {
     if (!session) return;
-    const msg = session.mode === 'exam'
-      ? "Abandonner l'examen blanc en cours ? Il ne sera pas noté."
-      : 'Abandonner la série en cours ? Les réponses déjà validées restent enregistrées.';
-    if (!confirm(msg)) return;
+    const isExam = session.mode === 'exam';
+    const ok = await confirmDialog({
+      title: isExam ? "Abandonner l'examen blanc ?" : 'Abandonner la série ?',
+      message: isExam ? "L'examen en cours ne sera pas noté." : 'Les réponses déjà validées restent enregistrées.',
+      confirmLabel: 'Abandonner',
+      cancelLabel: 'Continuer',
+      danger: true
+    });
+    if (!ok || !session) return;
     stopTimer();
     S.clearSession();
     session = null;
@@ -193,23 +211,21 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   }
 
-  function finishPractice() {
-    const unanswered = session.items.filter(it => !it.validated).length;
-    if (unanswered > 0 &&
-        !confirm(`${unanswered} question${unanswered > 1 ? 's' : ''} sans réponse ne ${unanswered > 1 ? 'seront' : 'sera'} pas comptée${unanswered > 1 ? 's' : ''}. Terminer la série ?`)) {
-      return;
-    }
-    closeSession(false);
-  }
-
-  function submitExam(timeout = false) {
+  async function submitExam(timeout = false) {
     if (!session || session.mode !== 'exam') return;
+    if (timeout) closeConfirmDialog();
     if (!timeout) {
       const unanswered = session.items.filter(it => it.answer === null).length;
-      const msg = unanswered > 0
-        ? `Il reste ${unanswered} question${unanswered > 1 ? 's' : ''} sans réponse (comptée${unanswered > 1 ? 's' : ''} fausse${unanswered > 1 ? 's' : ''}). Terminer l'examen ?`
-        : "Terminer l'examen et voir votre résultat ?";
-      if (!confirm(msg)) return;
+      const ok = await confirmDialog({
+        title: "Terminer l'examen ?",
+        message: unanswered > 0
+          ? `Il reste ${unanswered} question${unanswered > 1 ? 's' : ''} sans réponse, comptée${unanswered > 1 ? 's' : ''} fausse${unanswered > 1 ? 's' : ''}.`
+          : 'Vous verrez votre score et la correction complète.',
+        confirmLabel: 'Terminer et voir le résultat',
+        cancelLabel: unanswered > 0 ? "Continuer l'examen" : 'Annuler'
+      });
+      // Le temps a pu s'écouler pendant la confirmation (remise automatique déjà faite)
+      if (!ok || !session || session.mode !== 'exam') return;
     }
     stopTimer();
     // Toutes les questions de l'examen alimentent le suivi ; une question sans réponse compte comme ratée.
@@ -242,7 +258,7 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     S.clearSession();
     session = null;
     exitFullscreen();
-    reviewFilter = finished.mode === 'exam' && summary.score < summary.total ? 'errors' : 'all';
+    reviewFilter = summary.score < summary.total ? 'errors' : 'all';
     screen = 'result';
     focusTarget = '#quizResultTitle';
     render();
@@ -260,11 +276,16 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     const item = currentItem();
     if (!item || item.validated) return;
     item.answer = orig;
+    if (session.mode !== 'exam') {
+      // Entraînement / révision : un clic = une réponse, correction immédiate
+      validate();
+      return;
+    }
     persistSession();
     // Mise à jour ciblée (sans re-rendu complet) pour éviter le clignotement
-    container.querySelectorAll('.quiz-option-btn').forEach(btn => {
+    container.querySelectorAll('.qz-option').forEach(btn => {
       const isSel = Number(btn.dataset.orig) === orig;
-      btn.classList.toggle('active', isSel);
+      btn.classList.toggle('is-selected', isSel);
       btn.setAttribute('aria-pressed', String(isSel));
       if (isSel && visible) btn.focus();
     });
@@ -301,8 +322,60 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     S.recordAnswer(progress, q.id, E.isCorrect(item, q));
     persistProgress();
     persistSession();
-    focusTarget = '#quizFeedback';
+    // 1) les options se colorent ; 2) après la temporisation, seules les réponses utiles restent
+    cancelReveal();
+    pendingReveal = item.qid;
     render();
+    const qid = item.qid;
+    revealTimer = setTimeout(() => {
+      revealTimer = null;
+      if (pendingReveal === qid) reveal();
+    }, REVEAL_DELAY_MS);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Correction dans le panneau (entraînement et révision ; jamais en examen blanc)
+  // ---------------------------------------------------------------------------
+  function cancelReveal() {
+    if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+    pendingReveal = null;
+  }
+
+  function reveal() {
+    cancelReveal();
+    const art = container.querySelector('.qz-question');
+    if (!art || art.classList.contains('is-revealed')) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const kept = [...art.querySelectorAll('.qz-option:not(.is-dim)')];
+    const before = kept.map(o => o.getBoundingClientRect().top);
+    const h1 = art.offsetHeight;
+    art.classList.add('is-revealed');
+    const nextBtn = art.querySelector('[data-action="primary"]');
+    const settle = () => {
+      if (!visible || !nextBtn?.isConnected) return;
+      nextBtn.focus({ preventScroll: true });
+      nextBtn.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    };
+    if (reduce || !art.animate) { settle(); return; }
+
+    // Les réponses conservées glissent vers le haut, le panneau change de hauteur en douceur
+    const h2 = art.offsetHeight;
+    const easing = 'cubic-bezier(0.25, 1, 0.5, 1)';
+    kept.forEach((o, i) => {
+      const dy = before[i] - o.getBoundingClientRect().top;
+      if (dy) o.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: REVEAL_ANIM_MS, easing });
+    });
+    art.querySelectorAll('.qz-feedback, .qz-next-wrap').forEach(el => el.animate(
+      [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 240, delay: 120, easing, fill: 'backwards' }
+    ));
+    if (Math.abs(h2 - h1) > 1) {
+      art.style.overflow = 'hidden';
+      const anim = art.animate([{ height: `${h1}px` }, { height: `${h2}px` }], { duration: REVEAL_ANIM_MS, easing });
+      anim.onfinish = anim.oncancel = () => { art.style.overflow = ''; settle(); };
+    } else {
+      setTimeout(settle, REVEAL_ANIM_MS);
+    }
   }
 
   function goTo(index) {
@@ -326,6 +399,7 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     const item = currentItem();
     if (!item) return;
     if (!item.validated) validate();
+    else if (pendingReveal === item.qid) reveal(); // ne pas attendre la fin de la temporisation
     else if (session.mode === 'exam') submitExam(false); // dernière question déjà validée (remise annulée)
     else next();
   }
@@ -335,8 +409,14 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     goHome();
   }
 
-  function resetAll() {
-    if (!confirm('Effacer toute votre progression du quizz sur cet appareil (statistiques, examens blancs, session en cours) ? Cette action est définitive.')) return;
+  async function resetAll() {
+    const ok = await confirmDialog({
+      title: 'Effacer ma progression ?',
+      message: 'Statistiques, examens blancs et session en cours seront supprimés de cet appareil. Cette action est définitive.',
+      confirmLabel: 'Tout effacer',
+      danger: true
+    });
+    if (!ok) return;
     stopTimer();
     S.resetProgress();
     progress = S.loadProgress();
@@ -350,6 +430,7 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
   // Rendu
   // ---------------------------------------------------------------------------
   function render() {
+    if (pendingReveal && (screen !== 'play' || currentItem()?.qid !== pendingReveal)) cancelReveal();
     if (screen === 'play' && !session) screen = 'home';
     if (screen === 'result' && !lastResult) screen = 'home';
 
@@ -381,186 +462,172 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     const lastExam = progress.exams[0] || null;
     const ready = E.readiness(lastExam, themes, config);
     const bestExam = progress.exams.reduce((b, e) => (!b || e.score > b.score ? e : b), null);
+    const passMark = `${config.examPassingScore}/${config.examQuestionCount}`;
 
-    const resumeBanner = session ? (() => {
+    const resume = session ? (() => {
+      const n = session.items.length;
       const answered = session.items.filter(it => session.mode === 'exam' ? it.answer !== null : it.validated).length;
       const what = session.mode === 'practice'
-        ? `Entraînement ${esc(themeCode(session.theme))} — ${esc(themeTitle(session.theme))}`
+        ? `${esc(themeCode(session.theme))} · ${esc(themeTitle(session.theme))}`
         : esc(MODE_LABELS[session.mode]);
       const extra = session.mode === 'exam' ? ` · ${E.formatDuration(session.remainingMs)} restantes` : '';
       return `
-        <div class="quiz-resume-banner" role="region" aria-label="Session en cours">
-          <div>
-            <p class="quiz-resume-kicker">Session en cours</p>
-            <p class="quiz-resume-title">${what}</p>
-            <p class="quiz-resume-meta">${answered}/${session.items.length} question${session.items.length > 1 ? 's' : ''} répondue${answered > 1 ? 's' : ''}${extra}</p>
+        <section class="qz-resume" aria-labelledby="qzResumeTitle">
+          <div class="qz-resume-text">
+            <h3 class="qz-resume-title" id="qzResumeTitle">${what}</h3>
+            <p class="qz-resume-meta">En cours : ${answered} sur ${n} question${n > 1 ? 's' : ''}${extra}</p>
           </div>
-          <div class="quiz-resume-actions">
-            <button type="button" class="tool-card-btn quiz-btn-auto" data-action="resume">Reprendre →</button>
-            <button type="button" class="filter-pill quiz-btn-secondary" data-action="abandon">Abandonner</button>
+          <div class="qz-resume-actions">
+            <button type="button" class="qz-btn qz-btn-sunny" data-action="resume">Reprendre</button>
+            <button type="button" class="qz-btn qz-btn-on-dark" data-action="abandon">Abandonner</button>
           </div>
-        </div>`;
+        </section>`;
     })() : '';
 
-    let readyHtml;
-    if (ready.status === 'unknown') {
-      readyHtml = `<p class="quiz-ready-text">Passez un examen blanc pour mesurer votre niveau sur les 5 thèmes.</p>`;
-    } else {
-      const chips = themes.map(t => {
-        const r = lastExam.perTheme?.[t.id] || { correct: 0, total: 0 };
-        const ok = r.total > 0 && r.correct / r.total >= config.themePassingRate;
-        return `<span class="quiz-theme-chip ${ok ? 'is-ok' : 'is-ko'}" title="${esc(t.title)}">${esc(t.code)} ${r.correct}/${r.total}</span>`;
-      }).join('');
-      readyHtml = `
-        <p class="quiz-ready-text">${ready.status === 'ready'
-          ? `Dernier examen blanc : <strong>${lastExam.score}/${lastExam.total}</strong>, au-dessus du seuil et tous les thèmes à ${Math.round(config.themePassingRate * 100)} % ou plus.`
-          : `Dernier examen blanc : <strong>${lastExam.score}/${lastExam.total}</strong>. ${ready.passed ? '' : `Seuil de réussite : ${config.examPassingScore}/${config.examQuestionCount}. `}${ready.weakThemes.length ? `À renforcer : ${ready.weakThemes.map(id => esc(themeCode(id))).join(', ')}.` : ''}`}
-        </p>
-        <div class="quiz-theme-chips">${chips}</div>`;
-    }
-
-    const themeCards = themes.map(t => {
+    const rows = themes.map(t => {
       const ts = E.themeStats(questions, t.id, st, config);
       const pct = Math.round((ts.seen / ts.total) * 100);
+      const meta = ts.seen === 0
+        ? 'Pas encore commencé'
+        : `${ts.successRate} % de réussite${ts.toReview ? ` · ${ts.toReview} à revoir` : ''}`;
       return `
-        <button type="button" class="quiz-card quiz-theme-card" data-action="start-practice" data-theme="${t.id}">
-          <span class="quiz-card-header">
-            <span class="ref-code">${esc(t.code)}</span>
-            <span class="filter-pill ${ts.successRate === null ? 'quiz-score-pill-empty' : 'quiz-score-pill-done'}">${ts.successRate === null ? 'Pas commencé' : `${ts.successRate} % de réussite`}</span>
-          </span>
-          <span class="quiz-card-title">${esc(t.title)}</span>
-          <span class="quiz-card-desc">${esc(t.description)}</span>
-          <span class="quiz-progress" aria-hidden="true"><span class="quiz-progress-fill" style="width:${pct}%"></span></span>
-          <span class="quiz-card-footer">
-            <span class="quiz-card-meta">${ts.seen}/${ts.total} questions vues${ts.toReview ? ` · ${ts.toReview} à revoir` : ''}</span>
-            <span class="quiz-card-cta">S'entraîner (${config.practiceSeriesLength} Q) →</span>
-          </span>
-        </button>`;
+        <li>
+          <button type="button" class="qz-row" data-action="start-practice" data-theme="${t.id}">
+            <span class="qz-row-code">${esc(t.code)}</span>
+            <span class="qz-row-main">
+              <span class="qz-row-title">${esc(t.title)}</span>
+              <span class="qz-row-meta">${meta}</span>
+              ${ts.seen ? `<span class="qz-row-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>` : ''}
+            </span>
+            <span class="qz-row-go" aria-hidden="true">→</span>
+          </button>
+        </li>`;
     }).join('');
 
-    const history = progress.exams.slice(0, 5).map(e => `
-      <li class="quiz-history-item">
-        <span>${esc(formatDate(e.date))}</span>
-        <span class="quiz-history-score">${e.score}/${e.total}</span>
-        <span class="quiz-verdict ${e.score >= config.examPassingScore ? 'is-ok' : 'is-ko'}">${e.score >= config.examPassingScore ? 'Réussi' : 'Non atteint'}</span>
-      </li>`).join('');
+    const reviewRow = toReview ? `
+        <li>
+          <button type="button" class="qz-row qz-row-review" data-action="start-review">
+            <span class="qz-row-code">${toReview}</span>
+            <span class="qz-row-main">
+              <span class="qz-row-title">Revoir mes erreurs</span>
+              <span class="qz-row-meta">${toReview} question${toReview > 1 ? 's' : ''} à revoir, tous thèmes confondus</span>
+            </span>
+            <span class="qz-row-go" aria-hidden="true">→</span>
+          </button>
+        </li>` : '';
+
+    let readyTitle;
+    let readyText;
+    if (ready.status === 'unknown') {
+      readyTitle = 'Niveau à évaluer';
+      readyText = `Passez un premier examen blanc pour situer votre niveau sur les ${themes.length} thèmes.`;
+    } else {
+      const weak = ready.weakThemes.map(id => esc(themeCode(id))).join(', ');
+      readyTitle = ready.status === 'ready' ? 'Prêt pour l’épreuve' : 'Pas encore prêt';
+      readyText = ready.status === 'ready'
+        ? `Dernier examen : ${lastExam.score}/${lastExam.total}, tous les thèmes à ${Math.round(config.themePassingRate * 100)} % ou plus.`
+        : `Dernier examen : ${lastExam.score}/${lastExam.total}${ready.passed ? '' : ` (${passMark} requis)`}.${weak ? ` À renforcer : ${weak}.` : ''}`;
+    }
+    const chips = lastExam ? `
+          <ul class="qz-chips" aria-label="Résultats du dernier examen par thème">
+            ${themes.map(t => {
+              const r = lastExam.perTheme?.[t.id] || { correct: 0, total: 0 };
+              const ok = r.total > 0 && r.correct / r.total >= config.themePassingRate;
+              return `<li class="qz-chip ${ok ? 'is-ok' : 'is-ko'}" title="${esc(t.title)}">${esc(t.code)} <strong>${r.correct}/${r.total}</strong></li>`;
+            }).join('')}
+          </ul>` : '';
+    const examCount = progress.exams.length;
 
     return `
-      <div class="quiz-home">
+      <div class="qz-home">
         <h2 class="visually-hidden" id="quizHomeTitle" tabindex="-1">Accueil du quizz</h2>
-        ${resumeBanner}
+        ${resume}
 
-        <div class="quiz-home-top">
-          <div class="quiz-featured-card quiz-exam-card">
-            <div class="quiz-featured-top">
-              <div class="quiz-featured-badges">
-                <span class="brand-badge">Conditions d'examen</span>
-                <span class="quiz-card-meta">${config.examQuestionCount} questions · ${config.examDurationMinutes} min</span>
-              </div>
-              ${bestExam ? `<span class="filter-pill quiz-score-pill-done">Meilleur : ${bestExam.score}/${bestExam.total}</span>` : '<span class="filter-pill quiz-score-pill-empty">Jamais passé</span>'}
+        <div class="qz-home-grid">
+          <section class="qz-practice" aria-labelledby="qzPracticeTitle">
+            <div class="qz-section-head">
+              <h3 class="qz-section-title" id="qzPracticeTitle">S'entraîner par thème</h3>
+              <p class="qz-section-desc">Une série = ${config.practiceSeriesLength} questions, avec la correction après chaque réponse.</p>
             </div>
-            <h3 class="quiz-featured-title">Examen blanc</h3>
-            <p class="quiz-featured-desc">
-              ${config.examPerTheme} questions par thème, dans un ordre mélangé. Chronomètre de ${config.examDurationMinutes} minutes, pas de retour en arrière, correction à la fin. Réussite à ${config.examPassingScore}/${config.examQuestionCount}.
-            </p>
-            <div class="quiz-featured-footer">
-              <span class="quiz-card-meta">Aucun point négatif : répondez à toutes les questions.</span>
-              <button type="button" class="tool-card-btn quiz-btn-auto" data-action="exam-intro">${session?.mode === 'exam' ? "Reprendre l'examen →" : "Lancer l'examen blanc →"}</button>
-            </div>
-          </div>
+            <ul class="qz-rows">${rows}${reviewRow}</ul>
+          </section>
 
-          <div class="card-item quiz-ready-card quiz-ready-${ready.status}">
-            <div>
-              <p class="quiz-ready-kicker">Prêt pour l'examen ?</p>
-              <p class="quiz-ready-status">${ready.status === 'ready' ? '✓ Oui' : ready.status === 'not-ready' ? 'Pas encore' : 'À évaluer'}</p>
-              ${readyHtml}
+          <section class="qz-exam qz-ready-${ready.status}" aria-labelledby="qzExamTitle">
+            <div class="qz-section-head">
+              <h3 class="qz-section-title" id="qzExamTitle">Examen blanc</h3>
+              <p class="qz-section-desc">${config.examQuestionCount} questions · ${config.examDurationMinutes} min · réussite à ${passMark}</p>
             </div>
-            ${history ? `<div><p class="quiz-ready-kicker">Derniers examens blancs</p><ul class="quiz-history">${history}</ul></div>` : ''}
-          </div>
+            <div class="qz-ready">
+              <p class="qz-ready-title">${readyTitle}</p>
+              <p class="qz-ready-text">${readyText}</p>
+              ${chips}
+            </div>
+            <button type="button" class="qz-btn qz-btn-primary qz-btn-block" data-action="exam-intro">${session?.mode === 'exam' ? "Reprendre l'examen blanc" : "Passer un examen blanc"}</button>
+            ${bestExam ? `<p class="qz-exam-foot">Meilleur score : ${bestExam.score}/${bestExam.total} · ${examCount} examen${examCount > 1 ? 's' : ''} passé${examCount > 1 ? 's' : ''}</p>` : ''}
+          </section>
         </div>
 
-        <div class="quiz-section-head">
-          <h3 class="quiz-section-title">S'entraîner par thème</h3>
-          <p class="quiz-section-desc">Séries de ${config.practiceSeriesLength} questions, sans chrono, avec la correction après chaque réponse. Les questions jamais vues passent en premier.</p>
-        </div>
-        <div class="quiz-modules-grid">
-          ${themeCards}
-          <button type="button" class="quiz-card quiz-review-card" data-action="start-review" ${toReview ? '' : 'aria-disabled="true"'}>
-            <span class="quiz-card-header">
-              <span class="ref-code">Révision</span>
-              <span class="filter-pill ${toReview ? 'quiz-score-pill-done' : 'quiz-score-pill-empty'}">${toReview} à revoir</span>
-            </span>
-            <span class="quiz-card-title">Revoir mes erreurs</span>
-            <span class="quiz-card-desc">${toReview
-              ? `Les questions ratées reviennent jusqu'à ce que vous les réussissiez ${config.reviewSuccessStreak} fois de suite.`
-              : 'Aucune erreur à revoir pour le moment. Les questions ratées apparaîtront ici.'}</span>
-            <span class="quiz-card-footer">
-              <span class="quiz-card-meta">Tous thèmes confondus</span>
-              <span class="quiz-card-cta">${toReview ? 'Réviser →' : ''}</span>
-            </span>
-          </button>
-        </div>
-
-        <div class="quiz-home-footer">
+        <p class="qz-home-foot">
           <span>${S.isPersistent()
-            ? 'Votre progression est enregistrée sur cet appareil, dans ce navigateur.'
-            : '⚠ Votre navigateur bloque l’enregistrement local : la progression sera perdue à la fermeture de la page.'}</span>
+            ? 'Votre progression est enregistrée dans ce navigateur.'
+            : '⚠ Votre navigateur bloque l’enregistrement : la progression sera perdue à la fermeture de la page.'}</span>
           ${lastResult ? '<button type="button" class="quiz-link-btn" data-action="show-last-result">Revoir le dernier bilan</button>' : ''}
           <button type="button" class="quiz-link-btn" data-action="reset">Effacer ma progression</button>
-        </div>
+        </p>
       </div>`;
   }
 
   function renderExamIntro() {
     return `
-      <div class="card-item quiz-exam-intro">
-        <h2 class="quiz-featured-title" id="quizExamIntroTitle" tabindex="-1">Examen blanc : conditions de l'épreuve</h2>
+      <section class="qz-panel qz-exam-intro" aria-labelledby="quizExamIntroTitle">
+        <h2 class="qz-title" id="quizExamIntroTitle" tabindex="-1">Examen blanc</h2>
+        <p class="qz-lead">Les conditions de l'épreuve, pour vous mesurer avant le jour J.</p>
         <ul class="quiz-rules">
           <li><strong>${config.examQuestionCount} questions</strong>, ${config.examPerTheme} par thème, dans un ordre mélangé.</li>
           <li><strong>${config.examDurationMinutes} minutes</strong> au total. À la fin du temps, l'examen est remis automatiquement.</li>
-          <li><strong>Pas de retour en arrière</strong> : chaque réponse validée est définitive.</li>
-          <li><strong>Pas de correction pendant l'épreuve</strong> : le détail s'affiche dans le bilan.</li>
-          <li>Une seule bonne réponse par question, <strong>aucun point négatif</strong>.</li>
+          <li><strong>Pas de retour en arrière</strong> et pas de correction avant la fin.</li>
+          <li>Une seule bonne réponse par question, <strong>aucun point négatif</strong> : répondez à tout.</li>
           <li>Réussite à <strong>${config.examPassingScore}/${config.examQuestionCount}</strong>.</li>
-          <li>Travaillez sans notes ni autre onglet, comme lors de l'épreuve surveillée. Si vous quittez l'onglet, cela sera signalé.</li>
-          <li>Si vous fermez la page, l'examen et le temps restant sont conservés.</li>
+          <li>Restez sur cet onglet, sans notes : chaque sortie est signalée. Si vous fermez la page, l'examen et le temps restant sont conservés.</li>
         </ul>
         <label class="quiz-checkbox">
           <input type="checkbox" id="quizFullscreen" checked>
           <span>Passer en plein écran</span>
         </label>
-        <div class="quiz-bilan-actions quiz-actions-left">
-          <button type="button" class="tool-card-btn quiz-btn-auto" data-action="start-exam">Commencer l'examen</button>
-          <button type="button" class="filter-pill quiz-btn-secondary" data-action="home">← Retour</button>
+        <div class="qz-actions">
+          <button type="button" class="qz-btn qz-btn-primary" data-action="start-exam">Commencer l'examen</button>
+          <button type="button" class="qz-btn qz-btn-quiet" data-action="home">Retour</button>
         </div>
-      </div>`;
+      </section>`;
   }
 
   function renderOptions(item, q, isExam) {
+    const corrected = item.validated && !isExam;
     return item.order.map((orig, pos) => {
       const selected = item.answer === orig;
       let cls = '';
-      let stateLabel = '';
-      if (item.validated && !isExam) {
-        if (orig === q.correctAnswer) { cls = 'correct'; stateLabel = ' (bonne réponse)'; }
-        else if (selected) { cls = 'incorrect'; stateLabel = ' (votre réponse, incorrecte)'; }
-        else cls = 'is-locked-neutral';
+      let tag = '';
+      if (corrected) {
+        if (orig === q.correctAnswer) { cls = 'is-correct'; tag = selected ? 'Votre réponse' : 'Bonne réponse'; }
+        else if (selected) { cls = 'is-wrong'; tag = 'Votre réponse'; }
+        else cls = 'is-dim';
       } else if (selected) {
-        cls = 'active';
+        cls = 'is-selected';
       }
-      const locked = item.validated && !isExam;
+      const key = corrected && cls !== 'is-dim' ? (cls === 'is-correct' ? '✓' : '✗') : LETTERS[pos];
+      const srState = cls === 'is-correct' ? ' (bonne réponse)' : cls === 'is-wrong' ? ' (votre réponse, incorrecte)' : '';
       return `
-        <button type="button" class="quiz-option-btn filter-pill ${cls}" data-action="select" data-orig="${orig}"
-          aria-pressed="${selected}" ${locked ? 'aria-disabled="true"' : ''}>
-          <span class="quiz-option-key" aria-hidden="true">${LETTERS[pos]}</span>
-          <span>${esc(q.options[orig])}<span class="visually-hidden">${stateLabel}</span></span>
+        <button type="button" class="qz-option ${cls}" data-action="select" data-orig="${orig}"
+          aria-pressed="${selected}" ${corrected ? 'aria-disabled="true"' : ''}>
+          <span class="qz-option-key" aria-hidden="true">${key}</span>
+          <span class="qz-option-text">${tag ? `<span class="qz-option-tag" aria-hidden="true">${tag}</span>` : ''}${esc(q.options[orig])}<span class="visually-hidden">${srState}</span></span>
         </button>`;
     }).join('');
   }
 
-  function renderNavigator() {
+  function renderSteps() {
     return `
-      <nav class="quiz-nav" aria-label="Questions de la série">
+      <nav class="qz-steps" aria-label="Questions de la série">
         ${session.items.map((it, i) => {
           const q = byId.get(it.qid);
           let state = '';
@@ -571,8 +638,8 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
             label = ok ? 'correcte' : 'incorrecte';
           }
           const current = i === session.index;
-          return `<button type="button" class="quiz-nav-dot ${state} ${current ? 'is-current' : ''}" data-action="goto" data-index="${i}"
-            aria-label="Question ${i + 1}, ${label}" ${current ? 'aria-current="step"' : ''}>${i + 1}</button>`;
+          return `<button type="button" class="qz-step ${state} ${current ? 'is-current' : ''}" data-action="goto" data-index="${i}"
+            aria-label="Question ${i + 1}, ${label}" ${current ? 'aria-current="step"' : ''}></button>`;
         }).join('')}
       </nav>`;
   }
@@ -585,92 +652,88 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     const allValidated = session.items.every(it => it.validated);
     const isLast = session.index === total - 1;
 
-    const title = session.mode === 'practice'
+    const label = session.mode === 'practice'
       ? `${esc(themeCode(session.theme))} · ${esc(themeTitle(session.theme))}`
-      : esc(MODE_LABELS[session.mode]);
+      : session.mode === 'review'
+        ? `Révision · ${esc(themeCode(q.theme))} ${esc(themeTitle(q.theme))}`
+        : esc(MODE_LABELS.exam);
 
-    let feedback = '';
-    if (item.validated && !isExam) {
-      const ok = E.isCorrect(item, q);
-      feedback = `
-        <div id="quizFeedback" class="quiz-explanation-box ${ok ? 'is-correct' : 'is-wrong'}" tabindex="-1" style="display:block">
-          <div class="quiz-explanation-status">${ok ? '✓ Bonne réponse' : '✗ Réponse incorrecte'}</div>
-          <p class="quiz-explanation-text">${esc(q.explanation)}</p>
-          ${q.glossary ? `<button type="button" class="quiz-link-btn quiz-glossary-link" data-action="glossary" data-term="${esc(q.glossary)}">Voir « ${esc(q.glossary)} » dans le glossaire →</button>` : ''}
-        </div>`;
-    }
-
-    let primaryLabel;
-    let primaryDisabled = false;
+    let left = '';
+    let right = '';
     if (isExam) {
-      primaryLabel = isLast ? "Valider et terminer l'examen" : 'Valider et continuer →';
-      primaryDisabled = item.answer === null;
-    } else if (!item.validated) {
-      primaryLabel = 'Valider ma réponse';
-      primaryDisabled = item.answer === null;
-    } else if (isLast && allValidated) {
-      primaryLabel = 'Voir le bilan →';
-    } else if (isLast) {
-      primaryLabel = 'Question sans réponse suivante →';
+      left = `<button type="button" class="qz-btn qz-btn-quiet" data-action="finish-exam">Terminer l'examen</button>`;
+      right = `<button type="button" class="qz-btn qz-btn-primary" data-action="primary" ${item.answer === null ? 'disabled' : ''}>${isLast ? "Valider et terminer" : 'Valider et continuer →'}</button>`;
     } else {
-      primaryLabel = 'Question suivante →';
+      if (session.index > 0) left = `<button type="button" class="qz-btn qz-btn-quiet" data-action="prev" aria-label="Question précédente">←<span class="qz-prev-label"> Précédente</span></button>`;
+      if (item.validated) {
+        const nextText = isLast ? (allValidated ? 'Voir le bilan →' : 'Question sans réponse →') : 'Question suivante →';
+        right = `<span class="qz-next-wrap"><button type="button" class="qz-btn qz-btn-primary qz-next" data-action="primary" aria-describedby="quizVerdict quizWhy">${nextText}</button></span>`;
+      }
     }
+    const corrected = item.validated && !isExam;
+    const revealed = corrected && pendingReveal !== item.qid;
+    const ok = corrected && E.isCorrect(item, q);
+    const feedback = corrected ? `
+          <div class="qz-feedback">
+            <p id="quizVerdict" class="visually-hidden">${ok ? 'Bonne réponse.' : `Réponse incorrecte. Bonne réponse : ${esc(q.options[q.correctAnswer])}.`}</p>
+            <p id="quizWhy" class="qz-feedback-text"><strong>Pourquoi :</strong> ${esc(q.explanation)}</p>
+            ${q.glossary ? `<button type="button" class="quiz-link-btn" data-action="glossary" data-term="${esc(q.glossary)}">Voir « ${esc(q.glossary)} » dans le glossaire</button>` : ''}
+          </div>` : '';
+    const footOnlyAfterReveal = corrected && !left;
 
     return `
-      <div class="quiz-play quiz-play-${session.mode}">
-        <div class="quiz-game-toolbar">
-          <button type="button" class="filter-pill quiz-btn-secondary" data-action="quit">← Accueil du quizz</button>
-          <div class="quiz-game-status">
+      <div class="qz-play qz-play-${session.mode}">
+        <div class="qz-bar">
+          <button type="button" class="qz-btn qz-btn-quiet qz-bar-quit" data-action="quit">← Quitter</button>
+          <p class="qz-bar-title">${label}</p>
+          <div class="qz-bar-right">
             ${isExam ? `<span id="quizTimer" class="quiz-timer-tag" aria-label="Temps restant" role="timer"></span><span id="quizTimerSr" class="visually-hidden" aria-live="polite"></span>` : ''}
-            <span class="counter-tag">Question ${session.index + 1} / ${total}</span>
-            ${isExam
-              ? `<button type="button" class="filter-pill quiz-btn-secondary" data-action="finish-exam">Terminer l'examen</button>`
-              : `<button type="button" class="filter-pill quiz-btn-secondary" data-action="finish">Terminer la série</button>`}
+            <span class="qz-count" aria-label="Question ${session.index + 1} sur ${total}">${session.index + 1}<span>/${total}</span></span>
           </div>
         </div>
 
         ${isExam
-          ? `<div class="quiz-exam-progress" aria-hidden="true"><span style="width:${Math.round((session.index / total) * 100)}%"></span></div>`
-          : renderNavigator()}
+          ? `<div class="qz-track" aria-hidden="true"><span style="width:${Math.round((session.index / total) * 100)}%"></span></div>`
+          : renderSteps()}
 
-        <div class="card-item quiz-question-card">
-          <div class="quiz-question-category">${isExam ? esc(MODE_LABELS.exam) : (session.mode === 'review' ? `${esc(themeCode(q.theme))} · ${esc(themeTitle(q.theme))}` : title)}</div>
-          <h2 id="quizQuestionText" class="quiz-question-title" tabindex="-1">${esc(q.text)}</h2>
-          <div class="quiz-options-list" role="group" aria-label="Réponses proposées">
+        <article class="qz-panel qz-question ${corrected ? 'is-answered' : ''} ${revealed ? 'is-revealed' : ''}">
+          <h2 id="quizQuestionText" class="qz-question-title" tabindex="-1">${esc(q.text)}</h2>
+          <div class="qz-options" role="group" aria-label="Réponses proposées">
             ${renderOptions(item, q, isExam)}
           </div>
-          <div aria-live="polite">${feedback}</div>
-          <div class="quiz-game-footer">
-            <span class="quiz-shortcuts-hint">Raccourcis : [1]–[4] ou [A]–[D], puis [Entrée]${isExam ? '' : ' · [←] [→] pour naviguer'}</span>
-            <div class="quiz-footer-buttons">
-              ${!isExam && session.index > 0 ? '<button type="button" class="filter-pill quiz-btn-secondary" data-action="prev">← Précédente</button>' : ''}
-              <button type="button" class="tool-card-btn quiz-validate-btn" data-action="primary" ${primaryDisabled ? 'disabled' : ''}>${primaryLabel}</button>
-            </div>
-          </div>
-        </div>
+          ${feedback}
+          ${left || right ? `<div class="qz-play-foot ${footOnlyAfterReveal ? 'qz-after-reveal' : ''}"><div class="qz-play-foot-left">${left}</div><div class="qz-play-foot-right">${right}</div></div>` : ''}
+        </article>
       </div>`;
   }
 
   function renderResult() {
     const { session: s, summary } = lastResult;
     const isExam = s.mode === 'exam';
-    const pct = summary.total ? Math.round((summary.score / summary.total) * 100) : 0;
     const passed = summary.score >= config.examPassingScore;
+    const errors = summary.total - summary.score;
 
-    let headline;
+    const title = isExam ? 'Examen blanc terminé'
+      : s.mode === 'review' ? 'Révision terminée'
+      : `Série ${esc(themeCode(s.theme))} terminée`;
+    const subtitle = s.mode === 'practice' ? `<p class="qz-lead">${esc(themeTitle(s.theme))}</p>` : '';
+
+    let verdict;
     if (isExam) {
-      headline = passed
-        ? `<span class="quiz-verdict is-ok">Seuil atteint</span>`
-        : `<span class="quiz-verdict is-ko">Seuil non atteint (${config.examPassingScore}/${config.examQuestionCount} requis)</span>`;
+      verdict = passed
+        ? `<p class="qz-verdict is-ok">Seuil atteint</p>`
+        : `<p class="qz-verdict is-ko">Seuil non atteint : ${config.examPassingScore}/${config.examQuestionCount} requis</p>`;
     } else {
-      headline = `<span class="counter-tag">${pct} %</span>`;
+      verdict = `<p class="qz-verdict ${errors ? '' : 'is-ok'}">${errors
+        ? `${summary.score} bonne${summary.score > 1 ? 's' : ''} réponse${summary.score > 1 ? 's' : ''} · ${errors} à revoir`
+        : 'Sans faute !'}</p>`;
     }
 
     const notes = [];
     if (isExam) {
       notes.push(`Durée : ${formatMinutes(s.durationMs || 0)} sur ${config.examDurationMinutes} min`);
-      if (s.timeout) notes.push('Temps écoulé, examen remis automatiquement');
-      if (s.leaveCount) notes.push(`Onglet quitté ${s.leaveCount} fois pendant l'épreuve`);
+      if (s.timeout) notes.push('temps écoulé, examen remis automatiquement');
+      if (s.leaveCount) notes.push(`onglet quitté ${s.leaveCount} fois`);
     } else if (summary.answered < summary.total) {
       notes.push(`${summary.total - summary.answered} question(s) sans réponse`);
     }
@@ -683,7 +746,7 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
       const ok = rate >= config.themePassingRate;
       return `
         <li class="quiz-theme-row">
-          <span class="quiz-theme-row-label"><span class="ref-code">${esc(t.code)}</span> ${esc(t.title)}</span>
+          <span class="quiz-theme-row-label"><strong>${esc(t.code)}</strong> ${esc(t.title)}</span>
           <span class="quiz-bar" aria-hidden="true">
             <span class="quiz-bar-fill ${ok ? 'is-ok' : 'is-ko'}" style="width:${Math.round(rate * 100)}%"></span>
             ${isExam ? `<span class="quiz-bar-mark" style="left:${Math.round(config.themePassingRate * 100)}%"></span>` : ''}
@@ -694,58 +757,55 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
 
     const toReview = E.countToReview(questions, stats(), config);
     const actions = [];
-    if (s.mode === 'practice') actions.push(`<button type="button" class="tool-card-btn quiz-btn-auto" data-action="start-practice" data-theme="${s.theme}">Nouvelle série ${esc(themeCode(s.theme))} →</button>`);
-    if (isExam) actions.push(`<button type="button" class="tool-card-btn quiz-btn-auto" data-action="exam-intro">Nouvel examen blanc →</button>`);
-    if (toReview) actions.push(`<button type="button" class="${s.mode === 'review' ? 'tool-card-btn quiz-btn-auto' : 'filter-pill quiz-btn-secondary'}" data-action="start-review">Revoir mes erreurs (${toReview})</button>`);
-    actions.push(`<button type="button" class="filter-pill quiz-btn-secondary" data-action="home">← Accueil du quizz</button>`);
+    if (s.mode === 'practice') actions.push(`<button type="button" class="qz-btn qz-btn-primary" data-action="start-practice" data-theme="${s.theme}">Nouvelle série ${esc(themeCode(s.theme))}</button>`);
+    if (isExam) actions.push(`<button type="button" class="qz-btn qz-btn-primary" data-action="exam-intro">Nouvel examen blanc</button>`);
+    if (toReview) actions.push(`<button type="button" class="qz-btn ${s.mode === 'review' ? 'qz-btn-primary' : 'qz-btn-secondary'}" data-action="start-review">${s.mode === 'review' ? 'Continuer la révision' : 'Revoir toutes mes erreurs'} (${toReview})</button>`);
+    actions.push(`<button type="button" class="qz-btn qz-btn-quiet" data-action="home">Accueil du quizz</button>`);
 
     const items = s.items.map((it, i) => ({ it, i, q: byId.get(it.qid) })).filter(x => x.q);
     const errorsCount = items.filter(x => !E.isCorrect(x.it, x.q)).length;
+    const filter = errorsCount ? reviewFilter : 'all';
     const list = items
-      .filter(x => reviewFilter === 'all' || !E.isCorrect(x.it, x.q))
+      .filter(x => filter === 'all' || !E.isCorrect(x.it, x.q))
       .map(({ it, i, q }) => {
         const ok = E.isCorrect(it, q);
-        const yours = it.answer !== null ? q.options[it.answer] : 'Sans réponse';
+        const yours = it.answer !== null ? esc(q.options[it.answer]) : '<em>Sans réponse</em>';
         return `
-          <li class="card-item quiz-review-item">
-            <div class="quiz-review-item-top">
-              <span class="quiz-review-q-label">Question ${i + 1} · ${esc(themeCode(q.theme))}</span>
-              <span class="ref-code ${ok ? 'quiz-review-badge-ok' : 'quiz-review-badge-ko'}">${ok ? '✓ Correct' : '✗ Erreur'}</span>
-            </div>
-            <h4 class="quiz-review-q-title">${esc(q.text)}</h4>
-            <div class="quiz-review-answers">
-              <div><strong>Votre réponse :</strong> <span class="${ok ? 'quiz-review-ans-ok' : 'quiz-review-ans-ko'}">${esc(yours)}</span></div>
-              ${ok ? '' : `<div><strong>Bonne réponse :</strong> <span class="quiz-review-ans-ok">${esc(q.options[q.correctAnswer])}</span></div>`}
-            </div>
-            <div class="quiz-review-expl">${esc(q.explanation)}
-              ${q.glossary ? `<button type="button" class="quiz-link-btn" data-action="glossary" data-term="${esc(q.glossary)}">Glossaire : ${esc(q.glossary)} →</button>` : ''}
-            </div>
+          <li class="qz-corr ${ok ? 'is-ok' : 'is-ko'}">
+            <p class="qz-corr-head"><span class="qz-corr-mark" aria-hidden="true">${ok ? '✓' : '✗'}</span>Question ${i + 1} · ${esc(themeCode(q.theme))}<span class="visually-hidden">, ${ok ? 'correcte' : 'erreur'}</span></p>
+            <p class="qz-corr-q">${esc(q.text)}</p>
+            ${ok
+              ? `<p class="qz-ans is-right"><span>Votre réponse</span>${esc(q.options[q.correctAnswer])}</p>`
+              : `<p class="qz-ans is-wrong"><span>Votre réponse</span>${yours}</p>
+                 <p class="qz-ans is-right"><span>Bonne réponse</span>${esc(q.options[q.correctAnswer])}</p>`}
+            <p class="qz-corr-why">${esc(q.explanation)}</p>
+            ${q.glossary ? `<button type="button" class="quiz-link-btn" data-action="glossary" data-term="${esc(q.glossary)}">Voir « ${esc(q.glossary)} » dans le glossaire</button>` : ''}
           </li>`;
       }).join('');
 
     return `
-      <div class="card-item quiz-bilan-card">
-        <p class="quiz-ready-kicker">${esc(MODE_LABELS[s.mode])}${s.mode === 'practice' ? ` · ${esc(themeCode(s.theme))} ${esc(themeTitle(s.theme))}` : ''}</p>
-        <h2 class="quiz-featured-title" id="quizResultTitle" tabindex="-1">Bilan</h2>
-        <div class="quiz-bilan-score-row">
-          <span class="quiz-bilan-score">${summary.score}</span>
-          <span class="quiz-bilan-total">/ ${summary.total}</span>
-        </div>
-        <div class="quiz-bilan-headline">${headline}</div>
-        ${notes.length ? `<p class="quiz-bilan-comment">${notes.map(esc).join(' · ')}</p>` : ''}
-        ${themeRows ? `<ul class="quiz-theme-rows">${themeRows}</ul>${isExam ? `<p class="quiz-section-desc">Repère : ${Math.round(config.themePassingRate * 100)} % par thème.</p>` : ''}` : ''}
-        <div class="quiz-bilan-actions">${actions.join('')}</div>
+      <div class="qz-result">
+        <section class="qz-panel qz-summary" aria-labelledby="quizResultTitle">
+          <h2 class="qz-title" id="quizResultTitle" tabindex="-1">${title}</h2>
+          ${subtitle}
+          <p class="qz-score"><span class="qz-score-num">${summary.score}</span><span class="qz-score-total">/${summary.total}</span></p>
+          ${verdict}
+          ${notes.length ? `<p class="qz-notes">${notes.map(esc).join(' · ')}</p>` : ''}
+          ${themeRows ? `<ul class="quiz-theme-rows">${themeRows}</ul>${isExam ? `<p class="qz-notes">Trait vertical : repère de ${Math.round(config.themePassingRate * 100)} % par thème.</p>` : ''}` : ''}
+          <div class="qz-actions qz-actions-center">${actions.join('')}</div>
+        </section>
 
-        <div class="quiz-review-container">
-          <div class="quiz-review-head">
-            <h3 class="quiz-section-title">Correction détaillée</h3>
-            <div class="filter-pills" role="group" aria-label="Filtrer la correction">
-              <button type="button" class="filter-pill ${reviewFilter === 'all' ? 'active' : ''}" data-action="filter" data-filter="all" aria-pressed="${reviewFilter === 'all'}">Toutes (${items.length})</button>
-              <button type="button" class="filter-pill ${reviewFilter === 'errors' ? 'active' : ''}" data-action="filter" data-filter="errors" aria-pressed="${reviewFilter === 'errors'}">Erreurs (${errorsCount})</button>
-            </div>
+        <section class="qz-correction" aria-labelledby="qzCorrTitle">
+          <div class="qz-correction-head">
+            <h3 class="qz-section-title" id="qzCorrTitle">Correction</h3>
+            ${errorsCount && errorsCount < items.length ? `
+            <div class="qz-toggle" role="group" aria-label="Filtrer la correction">
+              <button type="button" class="${filter === 'errors' ? 'is-on' : ''}" data-action="filter" data-filter="errors" aria-pressed="${filter === 'errors'}">Erreurs (${errorsCount})</button>
+              <button type="button" class="${filter === 'all' ? 'is-on' : ''}" data-action="filter" data-filter="all" aria-pressed="${filter === 'all'}">Toutes (${items.length})</button>
+            </div>` : ''}
           </div>
-          <ul class="quiz-review-list">${list || '<li class="quiz-section-desc">Aucune erreur : bravo !</li>'}</ul>
-        </div>
+          <ol class="qz-corr-list">${list}</ol>
+        </section>
       </div>`;
   }
 
@@ -770,7 +830,6 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
       case 'primary': primaryAction(); break;
       case 'prev': goTo(session.index - 1); break;
       case 'goto': goTo(Number(el.dataset.index)); break;
-      case 'finish': finishPractice(); break;
       case 'finish-exam': submitExam(false); break;
       case 'filter': reviewFilter = el.dataset.filter; render(); break;
       case 'show-last-result': screen = 'result'; focusTarget = '#quizResultTitle'; render(); break;
@@ -780,7 +839,7 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
   });
 
   function onKeydown(e) {
-    if (!visible || screen !== 'play' || !session) return;
+    if (!visible || screen !== 'play' || !session || isConfirmDialogOpen()) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target;
     if (t && (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable)) return;
@@ -792,7 +851,8 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
       selectByPosition(pos);
       return;
     }
-    if (e.key === 'Enter') {
+    const spaceNext = e.key === ' ' && session.mode !== 'exam' && currentItem()?.validated;
+    if (e.key === 'Enter' || spaceNext) {
       if (t && t.tagName === 'BUTTON' && t.dataset.action !== 'select') return; // laisse le bouton focalisé agir
       e.preventDefault();
       primaryAction();
@@ -838,6 +898,7 @@ export function initQuizzView(container, { questions, themes, config }, { onNavi
     },
     onHide() {
       visible = false;
+      cancelReveal();
       stopTimer();
       applyExamFocusMode();
       if (keyHandler) {

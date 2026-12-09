@@ -1,4 +1,4 @@
-// T3 — Sécurité des applications et protection des données (RGPD, principes de base)
+// T3 — Sécurité (dont RGPD)
 export default [
   {
     id: 't3-01', difficulty: 2,
@@ -30,7 +30,7 @@ export default [
     text: "Une utilisatrice voit dans l'application les tâches créées par les autres utilisateurs. Quelle est la cause la plus probable ?",
     options: [
       "Le site n'utilise pas un nom de domaine personnalisé",
-      "La table n'a pas de règles d'accès limitant chaque utilisateur à ses lignes",
+      "La table n'a pas de règle RLS limitant chaque utilisateur à ses lignes",
       "L'utilisatrice s'est connectée depuis un téléphone au lieu d'un ordinateur",
       "La base de données contient trop de lignes pour être filtrée"
     ],

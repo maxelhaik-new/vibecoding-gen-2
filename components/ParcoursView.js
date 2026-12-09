@@ -1,5 +1,6 @@
 // ParcoursView Component (Standard 2026 - Suivi des Devoirs Persisté via Supabase RLS)
 import { showToast } from './Toast.js?v=20261027-quieter-v4';
+import { confirmDialog } from './ConfirmDialog.js?v=20261209-quiz-v12';
 import {
   fetchUserParcoursState,
   setHomeworkTaskStatus,
@@ -469,9 +470,13 @@ export async function initParcoursView(container, parcoursData = [], { initialSe
     const resetAllBtn = container.querySelector('#parcoursResetAllBtn');
     if (resetAllBtn) {
       resetAllBtn.addEventListener('click', async () => {
-        if (!confirm('Réinitialiser toute votre progression de devoirs sur les 6 séances ?')) {
-          return;
-        }
+        const ok = await confirmDialog({
+          title: 'Réinitialiser le suivi des devoirs ?',
+          message: 'Toutes les cases cochées des 6 séances seront décochées.',
+          confirmLabel: 'Réinitialiser',
+          danger: true
+        });
+        if (!ok) return;
         const backup = new Set(completedTasks);
         completedTasks.clear();
         isSyncing = true;

@@ -1,4 +1,4 @@
-// T4 — Déploiement et bonnes pratiques techniques
+// T4 — Déploiement
 export default [
   {
     id: 't4-01', difficulty: 1,

@@ -1,4 +1,4 @@
-// T5 — Usages responsables et veille technologique
+// T5 — Bonnes pratiques (usages responsables, veille)
 export default [
   {
     id: 't5-01', difficulty: 2,

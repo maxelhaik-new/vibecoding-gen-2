@@ -1,6 +1,6 @@
 // Main App Assembler - Platform Formation Vibe Coding (Standard 2026)
 import { GLOSSARY_DATA, PROMPTS_DATA, TOOLS_DATA, PARCOURS_DATA } from '../data/app-data.js?v=20261209-quiz-v1';
-import { QUIZ_QUESTIONS, QUIZ_THEMES, QUIZ_CONFIG } from '../data/quiz/index.js?v=20261209-quiz-v1';
+import { QUIZ_QUESTIONS, QUIZ_THEMES, QUIZ_CONFIG } from '../data/quiz/index.js?v=20261209-quiz-v11';
 import { supabase, signOutUser } from './supabaseClient.js?v=20261209-quiz-v1';
 import {
   renderHeader,
@@ -20,7 +20,7 @@ import {
   renderFooter,
   initAuthView,
   showToast
-} from '../components/index.js?v=20261209-quiz-v1';
+} from '../components/index.js?v=20261209-quiz-v12';
 
 class AppController {
   constructor() {
@@ -310,7 +310,7 @@ class AppController {
       this.quizzMount.classList.add('active');
       updateHeader(
         "Entraînement à l'épreuve QCM",
-        `${QUIZ_CONFIG.examQuestionCount} questions, ${QUIZ_THEMES.length} thèmes, réussite à ${QUIZ_CONFIG.examPassingScore}/${QUIZ_CONFIG.examQuestionCount} : entraînez-vous par thème, révisez vos erreurs et passez des examens blancs`
+        "Entraînez-vous par thème, révisez vos erreurs, puis mesurez-vous à l'examen blanc."
       );
       if (!this.initializedViews.has('quizz')) {
         this.quizView = initQuizzView(

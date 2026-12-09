@@ -28,7 +28,7 @@ export function renderTabNav(container, { activeTab = 'welcome', counts = {}, is
       </button>
       <button class="tab-btn ${activeTab === 'quizz' ? 'active' : ''}" id="tabBtnQuizz" data-tab="quizz">
         <span class="tab-label">Quizz</span>
-        <span class="tab-badge">50Q</span>
+        <span class="tab-badge">35Q</span>
       </button>
       <button class="tab-btn ${activeTab === 'tools' ? 'active' : ''}" id="tabBtnTools" data-tab="tools">
         <span class="tab-label">Outils & Accès</span>
