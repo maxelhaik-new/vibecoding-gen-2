@@ -3,3 +3,6 @@ node_modules/
 studio/node_modules/
 studio/dist/
 .DS_Store
+
+# Données privées (questions d’exemple de l’épreuve : jamais versionnées ni déployées)
+_private/
