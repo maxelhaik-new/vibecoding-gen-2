@@ -36,7 +36,7 @@ export function renderFooter(container, { onNavigate, onStartTour } = {}) {
             <li><a href="?tab=parcours" class="footer-nav-link" data-footer-tab="parcours">Parcours Coaching (6 séances)</a></li>
             <li><a href="?tab=glossary" class="footer-nav-link" data-footer-tab="glossary">Glossaire Vibe Coding (57)</a></li>
             <li><a href="?tab=prompts" class="footer-nav-link" data-footer-tab="prompts">Bibliothèque de Prompts (13)</a></li>
-            <li><a href="?tab=quizz" class="footer-nav-link" data-footer-tab="quizz">Entraînement Quizz (50Q)</a></li>
+            <li><a href="?tab=quizz" class="footer-nav-link" data-footer-tab="quizz">Quizz & examen blanc</a></li>
             <li><a href="?tab=tools" class="footer-nav-link" data-footer-tab="tools">Boîte à Outils (7)</a></li>
             <li class="footer-tour-item">
               <button type="button" class="footer-tour-btn" id="footerBtnTour" aria-label="Lancer la visite guidée de la plateforme">

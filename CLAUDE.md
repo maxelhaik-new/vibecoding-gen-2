@@ -17,9 +17,13 @@ La langue de travail (UI, contenus, commits, docs) est le **français**.
 | `js/app.js` | `AppController` : navigation par onglets, routage `?tab=…`, état d'auth, init paresseuse des vues. |
 | `js/supabaseClient.js` | Client Supabase (chargé via CDN jsDelivr) : auth email/mot de passe + progression du Parcours. |
 | `components/*.js` | Une vue / un composant par fichier. `components/index.js` est le barrel d'export. |
-| `components/QuizzView.js` | **Moteur de quizz** (≈500 lignes, autonome). |
-| `data/app-data.js` | Toutes les données : `GLOSSARY_DATA`, `PROMPTS_DATA`, `QUIZ_DATA`, `TOOLS_DATA`, `PARCOURS_DATA`. |
-| `css/tokens.css`, `css/layout.css`, `css/components.css` | Design tokens, layout, composants (styles quizz : sélecteurs `.quiz-*` dans `components.css`). |
+| `components/QuizzView.js` | **Quizz** : contrôleur et rendu des écrans (accueil, session, examen, bilan). |
+| `components/quiz/engine.js` | Logique pure du quizz : tirages, sessions, scores, indicateur de préparation. |
+| `components/quiz/storage.js` | Persistance locale du quizz (`localStorage`, repli mémoire). |
+| `data/quiz/` | Banque de questions (`t1.js` … `t5.js`), `config.js` (thèmes + paramètres d'épreuve), `index.js` (agrégation). |
+| `data/app-data.js` | Données hors quizz : `GLOSSARY_DATA`, `PROMPTS_DATA`, `TOOLS_DATA`, `PARCOURS_DATA`. |
+| `css/tokens.css`, `css/layout.css`, `css/components.css`, `css/quiz.css` | Design tokens, layout, composants ; styles du quizz : `.quiz-*` historiques dans `components.css`, nouveaux écrans dans `quiz.css`. |
+| `tools/` | Outils Node sans dépendance : `validate-quiz-bank.mjs`, `check-similarity.mjs`, `serve.mjs` (serveur local). |
 | `assets/wemodo/` | Seul sous-dossier d'`assets/` utilisé par la plateforme (logos, favicons, réseaux sociaux, Qualiopi). |
 | `supabase/` | `config.toml` + migrations SQL (tables `allowed_emails`, `profiles`, `parcours_homework_progress`, RPC `is_email_allowed`). |
 | `vercel.json` | Déploiement statique (`buildCommand: null`, `outputDirectory: "."`, `cleanUrls`). |
@@ -35,83 +39,80 @@ La langue de travail (UI, contenus, commits, docs) est le **français**.
 Aucun build, aucune dépendance npm. Les `<script type="module">` exigent un serveur HTTP :
 
 ```bash
-python3 -m http.server 8000
+node tools/serve.mjs 8000
 ```
+
+(`python3 -m http.server 8000` fonctionne aussi, mais sert aussi `_private/` ; `tools/serve.mjs` le bloque. Configuration d'aperçu : `.claude/launch.json`.)
 
 Puis ouvrir `http://localhost:8000/?tab=quizz`. Onglets accessibles par URL : `welcome` (défaut), `quizz`|`quiz`, `glossary`|`glossaire`, `prompts` (+ `?prompt=<id>`), `tools`|`outils`, `parcours` (connexion requise), `auth`|`connexion`|`login`.
 
-Il n'y a **ni tests ni linter** : vérifier les changements dans le navigateur (console sans erreur, parcours complet du quizz).
+Il n'y a ni tests unitaires ni linter. Pour la banque de questions : `node tools/validate-quiz-bank.mjs` et `node tools/check-similarity.mjs` (doivent passer avant tout commit qui touche `data/quiz/`). Pour l'interface : vérifier dans le navigateur (console sans erreur, parcours complet des 3 modes).
 
 ## 3. Architecture & conventions
 
 - **Vanilla JS ES Modules, zéro framework, zéro bundler.** Ne pas introduire de dépendance npm ni d'étape de build.
-- Chaque vue exporte `initXxxView(container, data, options)` qui écrit son HTML via `innerHTML` puis branche ses listeners. `app.js` n'initialise une vue qu'au premier affichage (`initializedViews`) ; changer d'onglet ne fait que basculer la classe `.active` — **la vue cachée continue de tourner** (timers, listeners `window`).
+- Chaque vue exporte `initXxxView(container, data, options)` qui écrit son HTML via `innerHTML` puis branche ses listeners. `app.js` n'initialise une vue qu'au premier affichage (`initializedViews`) ; changer d'onglet ne fait que basculer la classe `.active` — **la vue cachée continue de tourner** (timers, listeners `window`). Le quizz expose `onShow()` / `onHide()`, appelés par `switchTab`, pour suspendre son chrono et ses raccourcis clavier.
 - Toujours échapper les données injectées dans du HTML (`escapeHtml` local à chaque composant).
-- **Cache-busting manuel** via query string `?v=YYYYMMDD-…` sur les CSS/JS (`index.html`, imports de `js/app.js` et `components/index.js`). Les versions sont actuellement incohérentes (v8 dans `index.html`, v6 dans les imports, aucune sur `./Toast.js` dans `QuizzView.js`). Après modification d'un fichier, bumper la version de ses imports pour que les apprenants récupèrent la nouvelle version en production.
+- **Cache-busting manuel** via query string `?v=YYYYMMDD-…` sur les CSS/JS (`index.html`, imports de `js/app.js` et `components/index.js`). Version courante : `20261209-quiz-v1` (alignée partout sauf quelques imports internes historiques, ex. `./Toast.js` dans `PromptsView.js`). Après modification d'un fichier, bumper la version de ses imports.
 - Design : respecter `DESIGN.md` (Midnight Fig `#18093B`, Electric Violet `#6634D9`, Sunny `#FFFF77` ; Plus Jakarta Sans / Inter / Cousine ; cibles tactiles ≥ 44px ; champs ≥ 16px sur mobile). Utiliser les variables de `css/tokens.css` plutôt que des couleurs en dur.
 - Responsive : barre d'onglets desktop (`TabNav.js`), menu plein écran < 1024px (`MobileMenu.js`). Toute nouvelle vue doit être ajoutée aux deux, à `index.html` (section de montage) et à `switchTab` dans `app.js`.
 
 ### ⚠️ Source de vérité des données
 
-`data/app-data.js` est **maintenu à la main**. Son en-tête dit « Généré automatiquement » : c'est un vestige de `scripts/build_interactive_web_glossary.py` (+ `scripts/quiz_data.py`). **Ne jamais relancer ce script** : il réécrit `data/app-data.js` sans `PARCOURS_DATA` et écrase `index.html` avec une ancienne coquille (sans Accueil, Parcours ni Auth), ce qui casse l'app. `scripts/quiz_data.py` est une copie ancienne du quizz, non synchronisée.
+`data/app-data.js` est **maintenu à la main** (c'était autrefois la sortie de `scripts/build_interactive_web_glossary.py` + `scripts/quiz_data.py`). **Ne jamais relancer ce script** : il réécrit `data/app-data.js` sans `PARCOURS_DATA` et écrase `index.html` avec une ancienne coquille (sans Accueil, Parcours ni Auth), ce qui casse l'app. `scripts/quiz_data.py` est l'ancien quizz C1–C6 (20 questions), abandonné : la banque officielle est `data/quiz/`.
 
-## 4. Le Quizz (`components/QuizzView.js` + `QUIZ_DATA`)
+## 4. Le Quizz (`components/QuizzView.js`, `components/quiz/`, `data/quiz/`)
 
-Accès libre (sans connexion). Prépare l'**épreuve QCM de la certification** « Construire une application grâce au Vibe Coding » (IQ Project).
+Accès libre (sans connexion), progression locale uniquement. Prépare l'**épreuve QCM de la certification** « Construire une application grâce au Vibe Coding » (IQ Project). Suivi détaillé de la refonte : **`docs/plan-quizz.md`**.
 
-**Format officiel de l'épreuve (mis à jour le 2026-12-09, prime sur `certification.md`)** :
-- 50 questions, **réussite à 35/50 (70 %)** ;
-- 5 thèmes : (1) IA générative appliquée au développement d'applications, (2) prompt engineering et techniques d'itération, (3) sécurité des applications et protection des données (RGPD, principes de base), (4) déploiement et bonnes pratiques techniques, (5) usages responsables et veille technologique ;
-- passée sur la plateforme IQ, sous télésurveillance (identité, écran, caméra, son). Format horaire encore à décider (session commune ou fenêtre d'une semaine).
-
-Le moteur actuel est encore organisé en 6 compétences C1–C6, avec un seuil à 75 % : **il n'est pas encore aligné sur ce format**. Refonte en cours : suivre **`docs/plan-quizz.md`** (plan, décisions actées, checklist à cocher, informations manquantes).
+**Format de l'épreuve (2026-12-09, provisoire en attendant le CS d'IQ ; prime sur `certification.md`)** : 50 questions, 4 options, une seule bonne réponse, pas de points négatifs, **réussite à 35/50**, 5 thèmes :
+`t1` IA générative appliquée au développement · `t2` prompt engineering et itération · `t3` sécurité et protection des données (RGPD) · `t4` déploiement et bonnes pratiques techniques · `t5` usages responsables et veille. Passée sur la plateforme IQ sous télésurveillance.
 
 ### 🔒 Règle de confidentialité absolue
 
-Les questions d'exemple de l'épreuve fournies par l'utilisateur servent **uniquement à calibrer** sujets et difficulté. Elles sont rangées dans `_private/` (ignoré par Git, donc jamais poussé ni déployé). Il est interdit :
-- de les publier sur la plateforme, telles quelles ou sous forme **proche ou dérivée** ;
-- de les copier hors de `_private/` (code, données, commits, docs) ;
+Les questions d'exemple de l'épreuve et le référentiel fournis par l'utilisateur sont dans `_private/` (ignoré par Git, jamais poussé ni déployé, bloqué par `tools/serve.mjs`). Ils servent **uniquement à calibrer** sujets et difficulté. Il est interdit :
+- de les publier sur la plateforme, telles quelles ou sous forme **proche ou dérivée** (même sujet autorisé, jamais la même question ni une reformulation) ;
+- de copier leur contenu hors de `_private/` (code, données, commits, docs) ;
 - de faire référence à des « questions officielles » ou à une provenance dans la plateforme.
 
-Toute question de la banque doit être originale. Avant tout commit, vérifier que `git ls-files _private` est vide.
+Avant tout commit : `git ls-files _private` doit être vide et `node tools/check-similarity.mjs` doit passer. Notes de calibrage : `_private/calibrage.md`.
 
-### Schéma de données
+### Modes
+
+| Mode | Questions | Chrono | Retour arrière | Correction |
+|---|---|---|---|---|
+| Entraînement par thème | 10 du thème ; jamais vues d'abord, puis à revoir, puis les plus anciennes | non | oui (navigateur de questions, ←/→) | immédiate + lien glossaire |
+| Révision des erreurs | jusqu'à 10 questions « à revoir », tous thèmes | non | oui | immédiate |
+| Examen blanc | 50, **10 par thème**, sans répétition, ordre mélangé | **45 min global** | **non** | à la fin seulement |
+
+- Options mélangées à chaque session (`item.order`) ; réponses stockées en indice d'origine.
+- Question « à revoir » : déjà ratée et pas encore réussie `reviewSuccessStreak` (2) fois de suite. Une question sans réponse en examen compte comme ratée.
+- Examen blanc : mode concentration (en-tête, navigation et pied de page masqués via `body.quiz-exam-mode`), plein écran proposé, sorties d'onglet du navigateur comptées et signalées, remise automatique à la fin du temps. Le chrono est **en pause** quand l'apprenant change d'onglet de la plateforme ou ferme la page.
+- Indicateur de préparation : dernier examen blanc ≥ 35/50 **et** chaque thème ≥ 70 % (`themePassingRate`).
+- Paramètres : `data/quiz/config.js` (`QUIZ_CONFIG`). Ne rien coder en dur dans les vues.
+
+### Persistance (jamais de perte de données)
+
+`localStorage` (repli en mémoire si bloqué, avec un avertissement visible) :
+- `vibecoding_quiz_progress_v2` : statistiques par question (`seen`, `correct`, `wrong`, `streak`, `lastSeen`) + 20 derniers examens blancs ;
+- `vibecoding_quiz_session_v2` : session en cours (enregistrée à chaque action, et toutes les 5 s pendant l'examen) → proposée à la reprise ;
+- `vibecoding_quiz_last_result_v2` : dernier bilan (« Revoir le dernier bilan »).
+Les anciennes clés `vibecoding_quiz_scores_v1` / `_last_user` sont supprimées au chargement. Si l'identifiant d'une question change, ses statistiques sont perdues : **ne jamais renommer un `id` existant**.
+
+### Banque de questions (`data/quiz/t1.js` … `t5.js`)
 
 ```js
-QUIZ_DATA = {
-  modules: [{
-    id: "c1", code: "C1", title, subtitle, description, icon, color, badge,
-    questionsPerSeries: 10,           // déclaré mais non lu par le moteur (10 codé en dur)
-    questions: [{
-      id: 101,                        // convention : centaine = n° de compétence (1xx = C1, 6xx = C6)
-      text: "…",
-      options: ["…", "…", "…", "…"],  // toujours 4 options
-      correctAnswer: 1,               // index 0-3
-      explanation: "…"                // affiché après validation et dans la revue
-      // competence?: "…"             // optionnel, lu par le moteur ; absent partout → libellé générique
-    }]
-  }],                                  // 6 modules C1 → C6
-  finalExam: { id: "final-exam", code: "EXAM", title, subtitle, description, icon,
-               targetQuestionsCount: 50 } // déclaré mais non lu (50 codé en dur)
-}
+{ id: 't3-05',            // stable, préfixe = thème ; ne jamais réutiliser ni renommer
+  difficulty: 1 | 2 | 3,
+  text: '…',
+  options: ['…', '…', '…', '…'],   // exactement 4
+  correctAnswer: 0-3,
+  explanation: '…',                  // pourquoi c'est la bonne réponse (≥ 40 caractères)
+  glossary: 'Mode plan' }            // optionnel : terme EXACT de GLOSSARY_DATA → lien vers le glossaire
 ```
+Le thème est ajouté par `data/quiz/index.js` selon le fichier. 160 questions (32 par thème) au 2026-12-09.
 
-### Fonctionnement
-
-- 3 écrans dans le même conteneur : liste des modules → session → bilan (bascule via `style.display`).
-- Série module : 10 questions tirées du module. Examen blanc : 50 questions tirées de tous les modules, seuil 75 % (38/50).
-- Chrono 60 s par question (temps écoulé = faux), raccourcis `1`–`4` + `Entrée`, explication immédiate, bilan avec revue détaillée repliable.
-- Scores : `localStorage` clé `vibecoding_quiz_scores_v1` (`{ [moduleId]: [{pseudo, score, total, percentage, date}] }`, top 10, pseudo toujours `'Session'`). Pas de synchronisation Supabase.
-
-### Limites connues (état au 2026-12-09)
-
-- **Banque de questions trop petite : 20 questions** (5 en C1, 3 dans C2–C6). Le moteur re-mélange et **répète** les questions pour remplir 10 ou 50 ; la description de l'examen (« sans remise ») est donc fausse.
-- Les options ne sont pas mélangées : la bonne réponse est toujours à la même position pour une question donnée.
-- Aucune question n'a de champ `competence` → l'en-tête de question affiche toujours « Compétence Vibe Coding ».
-- `questionsPerSeries` et `targetQuestionsCount` sont ignorés.
-- Le bilan de l'examen ne détaille pas le score par compétence.
-- Quitter l'onglet Quizz en pleine session ne met pas le chrono en pause et laisse actif le listener clavier global (`1`–`4`/`Entrée` agissent depuis un autre onglet).
-- Rédaction des questions : style factuel et concis de `brand_voice.md` ; distracteurs plausibles et de longueur comparable à la bonne réponse.
+**Règles de rédaction** (contrôlées par `tools/validate-quiz-bank.mjs`) : une seule bonne réponse sans ambiguïté ; distracteurs plausibles et de **longueur comparable** (la bonne réponse ne doit pas être la plus longue dans plus de 35 % des questions) ; pas de « toutes / aucune des réponses » ni de double négation ; explication qui renvoie au cours ou au glossaire ; style factuel et concis (`brand_voice.md`) ; public non-développeur, niveau facile à moyen ; outils de référence : Claude Code, Supabase, GitHub, Vercel. Éviter « selon le cours » tant que la source de référence du cours n'est pas fixée.
 
 ## 5. Supabase (Parcours uniquement)
 
@@ -123,7 +124,7 @@ QUIZ_DATA = {
 
 - **Jamais de `git push`** : les push et déploiements (Vercel) sont faits manuellement par l'utilisateur. Les commits locaux sont autorisés quand ils sont demandés.
 - Ne pas créer de nouveaux fichiers de règles / guides : enrichir ce fichier (plateforme) ou les sources existantes.
-- `PRODUCT.md` mentionne des chemins obsolètes (`js/data/glossary.js`, `js/data/quizz.js`…) : les données sont toutes dans `data/app-data.js`.
+- `PRODUCT.md` et `DESIGN.md` décrivent le produit et le design ; en cas de contradiction avec le code, le code fait foi.
 
 ## 7. Pipeline de slides Figma (hors périmètre plateforme)
 

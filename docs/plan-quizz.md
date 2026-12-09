@@ -41,97 +41,77 @@ Thèmes (identifiants internes) :
 
 ---
 
-## Phase 0 — Cadrage et protection des données
+## Phase 0 — Cadrage et protection des données ✅ (2026-12-09)
 
-- [x] Créer le dossier `_private/` (ignoré par Git, donc jamais poussé sur GitHub ni servi par Vercel) et y ranger les questions d'exemple.
-- [x] Vérifier avec `git check-ignore` que `_private/` est bien ignoré **avant** d'y déposer quoi que ce soit.
-- [ ] Recueillir les informations manquantes (voir § Informations manquantes) et consigner les réponses dans ce document.
-- [ ] Fixer les paramètres de l'examen blanc (durée, navigation, répartition par thème) dans ce document.
-- [ ] Décider : branche de travail dédiée ou `main` directement.
+- [x] Dossier `_private/` ignoré par Git (jamais poussé ni déployé), vérifié avec `git check-ignore`.
+- [x] Questions d'exemple (34) et référentiel de compétences déposés dans `_private/`.
+- [x] Informations manquantes recueillies (voir § Réponses).
+- [x] Paramètres de l'examen blanc fixés : 50 questions, 10 par thème, 45 min, pas de retour arrière.
+- [x] Travail sur `main`, commit de départ `8a408c1`.
 
-## Phase 1 — Modèle de données et outillage
+## Phase 1 — Modèle de données et outillage ✅ (2026-12-09)
 
-- [ ] Créer `data/quiz-bank.js` :
-  - `QUIZ_THEMES` : les 5 thèmes (`id`, `code`, `title`, `description`).
-  - `QUIZ_CONFIG` : `examQuestionCount: 50`, `examPassingScore: 35`, `examDurationMinutes`, `examPerTheme` (répartition), `practiceSeriesLength: 10`, `themePassingRate: 0.7`, `reviewSuccessStreak: 2`.
-  - `QUIZ_QUESTIONS` : `{ id, theme, difficulty (1-3), text, options[], correctAnswer, explanation, refs: { lesson?, glossary? } }`. Identifiants stables (ex. `t3-012`) : ils servent de clé au suivi.
-- [ ] Écrire `tools/validate-quiz-bank.mjs` (Node, sans dépendance) :
-  - ids uniques et stables ; thème valide ; 4 options ; `correctAnswer` dans les bornes ; explication non vide ;
-  - options distinctes ; formulations interdites (« toutes les réponses »…) ;
-  - biais de longueur : alerte si la bonne réponse est l'option la plus longue dans plus de ~35 % des questions, ou nettement plus longue que la moyenne des distracteurs ;
-  - doublons et quasi-doublons internes ;
-  - `refs.glossary` existe bien dans `GLOSSARY_DATA` ;
-  - répartition par thème et par difficulté (rapport).
-- [ ] Écrire `tools/check-similarity.mjs` : compare chaque question de la banque aux questions de `_private/` (recouvrement de mots / n-grammes sur l'énoncé et les options) et signale tout cas au-dessus d'un seuil. Ne s'exécute qu'en local et n'affiche jamais le texte officiel en sortie publique.
-- [ ] Retirer `QUIZ_DATA` de `data/app-data.js` et brancher `js/app.js` sur `data/quiz-bank.js`.
-- [ ] Reclasser les 20 questions existantes dans les 5 thèmes : les conserver, les réécrire ou les supprimer selon les règles de rédaction.
-- [ ] Ajouter les règles de rédaction et la commande de validation dans `CLAUDE.md`.
+- [x] `data/quiz/config.js` : `QUIZ_THEMES` (5 thèmes) et `QUIZ_CONFIG` (tous les paramètres d'épreuve et de révision).
+- [x] `data/quiz/t1.js` … `t5.js` + `data/quiz/index.js` : `QUIZ_QUESTIONS` `{ id, theme, difficulty, text, options[4], correctAnswer, explanation, glossary? }`, identifiants stables `t1-01`.
+- [x] `tools/validate-quiz-bank.mjs` : ids, thèmes, 4 options distinctes, bornes, explication, formulations interdites, biais de longueur (global ≤ 35 % + alerte par question), quasi-doublons, termes du glossaire, répartition.
+- [x] `tools/check-similarity.mjs` : comparaison avec `_private/samples.json` (mots et bigrammes de l'énoncé et des options), n'affiche que des identifiants et des scores.
+- [x] `QUIZ_DATA` retiré de `data/app-data.js`, `js/app.js` branché sur `data/quiz/index.js`.
+- [x] Les 20 anciennes questions C1–C6 abandonnées (décision utilisateur : repartir de zéro).
+- [x] Règles de rédaction, commandes de contrôle et règle de confidentialité dans `CLAUDE.md`.
+- [ ] Renvois vers les leçons (`refs.lesson`) : en attente de la source de référence du cours.
 
-## Phase 2 — Banque de questions
+## Phase 2 — Banque de questions ✅ v1 (2026-12-09) — relecture utilisateur à faire
 
-- [ ] Analyser les questions d'exemple (en privé) et produire `_private/calibrage.md` : sujets couverts par thème, niveau de difficulté, type de formulation. Aucun texte de question recopié dans la banque publique.
-- [ ] Construire une **matrice de couverture** par thème (sous-notions à couvrir × difficulté), à partir du calibrage, du plan de formation et du glossaire. La faire valider par l'utilisateur.
-- [ ] Rédiger par lots d'un thème (30 à 40 questions), dans l'ordre `t1` → `t5`. Pour chaque lot :
-  - [ ] `t1` — rédaction, `validate` OK, `check-similarity` OK, relecture utilisateur OK
-  - [ ] `t2` — rédaction, `validate` OK, `check-similarity` OK, relecture utilisateur OK
-  - [ ] `t3` — rédaction, `validate` OK, `check-similarity` OK, relecture utilisateur OK
-  - [ ] `t4` — rédaction, `validate` OK, `check-similarity` OK, relecture utilisateur OK
-  - [ ] `t5` — rédaction, `validate` OK, `check-similarity` OK, relecture utilisateur OK
-- [ ] Vérifier l'équilibre final : volume par thème, difficulté, bonne réponse non devinable par la longueur.
+- [x] Calibrage privé : `_private/calibrage.md` (sujets par thème, niveau, style, liste des questions-sujets à ne pas reprendre).
+- [x] 160 questions originales, 32 par thème (difficulté : 24 faciles, 108 moyennes, 28 difficiles).
+- [x] `validate-quiz-bank` : aucune erreur ; bonne réponse = option la plus longue dans 14 % des cas.
+- [x] `check-similarity` : aucune proximité avec les questions d'exemple (2 questions réécrites sous un autre angle pendant la rédaction).
+- [ ] Relecture par l'utilisateur dans l'interface (`t1` → `t5`), corrections éventuelles.
+- [ ] Matrice de couverture formelle (sous-notions × difficulté) à valider — à faire avec la source de référence du cours.
+- [ ] Étendre vers 200 questions si la relecture révèle des sous-notions peu couvertes.
 
-> La Phase 3 peut démarrer en parallèle dès que le lot `t1` est validé (assez de questions pour tester le moteur).
-
-## Phase 3 — Moteur et interface (`components/`)
+## Phase 3 — Moteur et interface ✅ (2026-12-09)
 
 ### Structure
-- [ ] Découper le quizz en modules :
-  - `components/quiz/engine.js` : logique pure (tirage sans remise, tirage stratifié par thème, mélange des options, score global et par thème) ;
-  - `components/quiz/storage.js` : suivi par question (`localStorage`) et synchronisation Supabase ;
-  - `components/quiz/` : écrans (accueil, session d'entraînement, examen, bilan, révision) ;
-  - `components/QuizzView.js` : point d'entrée `initQuizzView` conservé pour `app.js`.
-- [ ] Lire tous les paramètres depuis `QUIZ_CONFIG` (plus de 10 / 50 / 75 % en dur).
+- [x] `components/quiz/engine.js` (logique pure), `components/quiz/storage.js` (persistance), `components/QuizzView.js` (écrans), `css/quiz.css`.
+- [x] Tous les paramètres lus depuis `QUIZ_CONFIG`.
 
-### Accueil du quizz
-- [ ] 5 cartes thème (progression : questions vues, taux de réussite).
-- [ ] Carte « Examen blanc » (meilleur score, dernier score).
-- [ ] Carte « Révision de mes erreurs » (nombre de questions à revoir, état vide si aucune).
-- [ ] Indicateur de préparation (critère à confirmer, voir § Informations manquantes).
+### Accueil
+- [x] 5 cartes thème (questions vues, taux de réussite, nombre à revoir).
+- [x] Carte examen blanc (meilleur score) + historique des 5 derniers examens.
+- [x] Carte « Revoir mes erreurs » (compteur, état vide).
+- [x] Indicateur de préparation (dernier examen ≥ 35/50 et chaque thème ≥ 70 %).
+- [x] Bandeau de reprise de session, « Revoir le dernier bilan », « Effacer ma progression ».
 
-### Mode entraînement par thème
-- [ ] Série de 10 questions du thème, sans répétition dans la série.
-- [ ] Priorité aux questions jamais vues, puis ratées, puis les autres.
-- [ ] Options mélangées à chaque affichage.
-- [ ] Correction immédiate + explication + lien vers le glossaire ou la leçon.
-- [ ] Chrono **optionnel** (désactivé par défaut).
+### Entraînement par thème
+- [x] 10 questions sans répétition ; priorité jamais vues → à revoir → plus anciennes.
+- [x] Options mélangées ; correction immédiate + explication + lien glossaire.
+- [x] Retour arrière (navigateur de questions, boutons, flèches ←/→). Pas de chrono (décision utilisateur).
 
-### Mode examen blanc (seul mode qui simule l'épreuve)
-- [ ] 50 questions, tirage stratifié selon `examPerTheme`, sans répétition, options mélangées.
-- [ ] **Temps global** (`examDurationMinutes`), pas de chrono par question ; soumission automatique à la fin du temps.
-- [ ] **Aucune correction pendant l'épreuve.**
-- [ ] Navigation conforme au format IQ (retour arrière / marquage de questions, selon la réponse du CS).
-- [ ] Passage en plein écran proposé au démarrage ; avertissement si l'apprenant quitte l'onglet ou la fenêtre (`visibilitychange`).
-- [ ] Écran de confirmation avant soumission (nombre de questions sans réponse).
-- [ ] Bilan : score /50, réussite à 35/50, score par thème avec le repère de 70 %, revue détaillée avec explications.
+### Examen blanc
+- [x] 50 questions, 10 par thème, sans répétition, ordre et options mélangés.
+- [x] Chrono global 45 min, remise automatique à la fin du temps.
+- [x] Aucune correction pendant l'épreuve, pas de retour arrière.
+- [x] Écran de consignes, plein écran proposé, mode concentration (en-tête et navigation masqués), sorties d'onglet comptées et signalées.
+- [x] Confirmation avant remise (nombre de questions sans réponse).
+- [x] Bilan : score /50, verdict 35/50, barres par thème avec repère 70 %, correction filtrable (toutes / erreurs).
 
-### Mode révision des erreurs
-- [ ] Ne propose que les questions ratées (tous modes confondus).
-- [ ] Une question sort de la liste après `reviewSuccessStreak` (2) bonnes réponses consécutives.
-- [ ] Correction immédiate.
+### Révision des erreurs
+- [x] Questions ratées tous modes confondus ; sortie après 2 réussites consécutives ; correction immédiate.
 
-### Suivi local
-- [ ] Nouvelle clé `localStorage` `vibecoding_quiz_progress_v2` : par question (`seen`, `correct`, `wrong`, `streak`, `lastSeen`) + historique des examens blancs (score, score par thème, date).
-- [ ] Ancienne clé `vibecoding_quiz_scores_v1` : l'ignorer et la nettoyer (les scores C1–C6 ne sont plus comparables).
-- [ ] Fonctionnement dégradé si `localStorage` est indisponible (navigation privée).
+### Persistance
+- [x] `vibecoding_quiz_progress_v2`, `vibecoding_quiz_session_v2`, `vibecoding_quiz_last_result_v2` ; anciennes clés supprimées.
+- [x] Reprise après rechargement (session, réponses, temps restant) ; chrono en pause hors de l'onglet Quizz et page fermée.
+- [x] Repli en mémoire + avertissement si `localStorage` est bloqué.
 
-### Corrections de bugs et cohérence de l'app
-- [ ] Mettre en pause / nettoyer le quizz quand on quitte l'onglet Quizz : ajouter un mécanisme de sortie de vue dans `js/app.js` (chrono et listener clavier global).
-- [ ] Limiter les raccourcis clavier à la vue Quizz active.
-- [ ] Import de `Toast.js` aligné sur le versionnage des autres imports.
-- [ ] Mettre à jour les textes qui mentionnent l'ancien format : `js/app.js` (en-tête de l'onglet), `components/TourGuide.js` (étape 4 : « chrono 60s »), `components/Footer.js` (« Entraînement Quizz (50Q) »), `PRODUCT.md` (75 %, chrono 60 s, C1–C6).
-- [ ] Accessibilité : navigation complète au clavier, focus géré à chaque changement d'écran, `aria-live` sur le chrono et le feedback, cibles ≥ 44 px, rendu mobile.
-- [ ] Bumper les `?v=` de cache-busting de tous les fichiers modifiés.
+### Corrections et cohérence
+- [x] `onShow` / `onHide` appelés par `js/app.js` : plus de chrono ni de raccourcis « fantômes » hors de l'onglet Quizz.
+- [x] Raccourcis limités à la vue active : `1`–`4` / `A`–`D`, `Entrée`, `←`/`→`.
+- [x] Textes mis à jour : en-tête de l'onglet, `TourGuide.js`, `Footer.js`, `PRODUCT.md`.
+- [x] Accessibilité : focus géré à chaque écran, `aria-live` (feedback, alertes de temps), `aria-pressed`, `aria-current`, cibles ≥ 44 px, rendu mobile vérifié.
+- [x] Versions de cache-busting alignées sur `20261209-quiz-v1`.
 
-## Phase 4 — Suivi formateur (Supabase)
+## Phase 4 — Suivi formateur (Supabase) — ⏸ REPORTÉE (décision du 2026-12-09)
 
 - [ ] Nouvelle migration `supabase/migrations/<date>_quiz_tracking.sql` :
   - table `quiz_attempts` (`user_id`, `mode`, `theme`, `score`, `total`, `per_theme jsonb`, `duration_seconds`, `created_at`) ;
@@ -145,47 +125,47 @@ Thèmes (identifiants internes) :
 
 ## Phase 5 — Recette et livraison
 
-- [ ] `validate-quiz-bank` et `check-similarity` au vert.
-- [ ] Recette manuelle desktop et mobile (serveur local) :
-  - [ ] entraînement sur chaque thème ; priorité aux questions non vues ;
-  - [ ] examen blanc complet : stratification, aucune répétition, temps global, soumission auto, bilan par thème, seuil 35/50 ;
-  - [ ] révision : une question ratée apparaît, puis disparaît après 2 réussites ;
-  - [ ] changement d'onglet en cours de session : pas de chrono ni de raccourcis fantômes ;
-  - [ ] rechargement de page en plein examen (comportement attendu à confirmer) ;
-  - [ ] navigation privée (`localStorage` indisponible) ;
-  - [ ] apprenant connecté : données visibles dans Supabase ; non connecté : rien n'est envoyé ;
-  - [ ] console sans erreur.
-- [ ] Vérifier qu'aucun fichier de `_private/` n'est suivi par Git (`git ls-files _private` vide).
-- [ ] Mettre à jour `CLAUDE.md` (section Quizz) et `PRODUCT.md`.
-- [ ] Commits locaux par phase ; push et déploiement Vercel par l'utilisateur.
+- [x] `validate-quiz-bank` et `check-similarity` au vert.
+- [x] Recette dans le navigateur (serveur local `tools/serve.mjs`, 2026-12-09) :
+  - [x] entraînement : sélection clavier, validation, correction, navigation arrière, bilan ;
+  - [x] révision : 7 erreurs → 7 après une réussite → 0 après la deuxième ;
+  - [x] examen blanc : 50 questions uniques, 10 par thème, chrono, mode concentration, pas de navigateur ni de retour, bilan par thème, verdict, indicateur de préparation ;
+  - [x] remise automatique à la fin du temps ;
+  - [x] rechargement en plein examen : session et temps restant conservés ;
+  - [x] changement d'onglet de la plateforme : chrono en pause, pas de raccourcis fantômes ;
+  - [x] lien vers le glossaire (recherche pré-remplie) ;
+  - [x] rendu mobile (375 px) ;
+  - [x] console sans erreur.
+  - [ ] navigation privée Safari (`localStorage` bloqué) : à vérifier sur un vrai appareil.
+- [x] `git ls-files _private` vide.
+- [x] `CLAUDE.md` et `PRODUCT.md` à jour.
+- [ ] Relecture du contenu par l'utilisateur dans l'interface.
+- [ ] Push et déploiement Vercel par l'utilisateur.
 
 ---
 
-## Informations manquantes
+## Réponses et informations (2026-12-09)
 
-À compléter au fil des réponses (réponse + date).
-
-### Format de l'épreuve IQ (à demander au CS)
-- [ ] Durée totale de l'épreuve.
-- [ ] Retour arrière possible sur une question ? Marquage « à revoir » ?
-- [ ] Nombre d'options par question ; questions à plusieurs bonnes réponses ?
-- [ ] Points négatifs ou réponse non donnée = 0 ?
-- [ ] Répartition des 50 questions entre les 5 thèmes (10 chacun ou pondérée ?).
-- [ ] Ordre des questions : mélangé ou groupé par thème ?
+### Format de l'épreuve (provisoire, en attente du CS d'IQ)
+- [x] Durée : **45 min, uniquement en examen blanc**. Aucun chrono en entraînement ni en révision.
+- [x] Retour arrière : **oui** en entraînement et révision, **non** en examen blanc.
+- [x] 4 options par question, **exactement une** bonne réponse, pas de points négatifs.
+- [x] Examen blanc : répartition **équitable** (10 questions par thème), ordre **mélangé**.
+- [ ] Confirmation définitive du CS d'IQ (format horaire, durée réelle, navigation).
 
 ### Contenu
-- [ ] Les questions d'exemple (et leur thème si connu).
-- [ ] Source de référence du cours pour rédiger et renvoyer (plan, transcriptions, glossaire) ; thèmes peu couverts par le cours (ex. RGPD, veille).
-- [ ] Sort des 20 questions actuelles : réutilisables ou à repartir de zéro ?
-- [ ] Mode de relecture : par lot de thème dans le chat, ou via un fichier à annoter ?
+- [x] Référentiel de compétences et 34 questions d'exemple déposés dans `_private/` (calibrage uniquement).
+- [x] Les 20 questions actuelles sont abandonnées : banque réécrite de zéro.
+- [x] Relecture : l'utilisateur teste directement dans l'interface.
+- [ ] **Source de référence du cours** (pour aligner le vocabulaire et ajouter les renvois aux leçons) : à définir plus tard.
 
 ### Produit
-- [ ] Le quizz reste-t-il en accès libre (suivi local seulement) avec synchronisation pour les apprenants connectés, ou devient-il réservé aux connectés ?
-- [ ] Critère de l'indicateur de préparation (proposition : dernier examen blanc ≥ 35/50 et chaque thème ≥ 70 %).
-- [ ] Rechargement de page en plein examen blanc : reprise de l'examen ou examen perdu ?
+- [x] Quizz en **libre accès**, persistance locale (`localStorage`).
+- [x] Indicateur de préparation : dernier examen blanc ≥ 35/50 **et** chaque thème ≥ 70 % (pas de marge).
+- [x] Rechargement / fermeture : **jamais de perte de données** ; toute session en cours est sauvegardée et proposée à la reprise.
 
 ### Suivi formateur
-- [ ] Qui est formateur (emails) ?
-- [ ] Où consulter les résultats : vue dans la plateforme ou Supabase directement ?
-- [ ] Indicateurs attendus.
-- [ ] Application des migrations Supabase : par l'utilisateur, ou installation de la CLI Supabase pour le faire ici (projet déjà lié : `supabase/.temp/project-ref`, CLI non installée sur la machine).
+- [x] **Reporté** : pas de comptes formateurs pour l'instant. La Phase 4 est mise en attente ; la plateforme apprenant doit fonctionner seule.
+
+### Organisation
+- [x] Travail sur `main`, commit avant le début de l'implémentation (fait : `8a408c1`).

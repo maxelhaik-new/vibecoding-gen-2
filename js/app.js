@@ -1,6 +1,7 @@
 // Main App Assembler - Platform Formation Vibe Coding (Standard 2026)
-import { GLOSSARY_DATA, PROMPTS_DATA, QUIZ_DATA, TOOLS_DATA, PARCOURS_DATA } from '../data/app-data.js?v=20261027-polish-v6';
-import { supabase, signOutUser } from './supabaseClient.js?v=20261027-polish-v6';
+import { GLOSSARY_DATA, PROMPTS_DATA, TOOLS_DATA, PARCOURS_DATA } from '../data/app-data.js?v=20261209-quiz-v1';
+import { QUIZ_QUESTIONS, QUIZ_THEMES, QUIZ_CONFIG } from '../data/quiz/index.js?v=20261209-quiz-v1';
+import { supabase, signOutUser } from './supabaseClient.js?v=20261209-quiz-v1';
 import {
   renderHeader,
   updateHeader,
@@ -19,7 +20,7 @@ import {
   renderFooter,
   initAuthView,
   showToast
-} from '../components/index.js?v=20261027-polish-v6';
+} from '../components/index.js?v=20261209-quiz-v1';
 
 class AppController {
   constructor() {
@@ -41,6 +42,7 @@ class AppController {
     this.currentUser = null;
     this.pendingParcoursParam = null;
     this.wantsParcoursAfterLogin = false;
+    this.quizView = null;
   }
 
   async init() {
@@ -218,6 +220,9 @@ class AppController {
       return;
     }
 
+    // Le quizz met en pause son chrono et ses raccourcis clavier quand il n'est plus affiché
+    if (this.activeTab === 'quizz' && tabName !== 'quizz') this.quizView?.onHide();
+
     this.activeTab = tabName;
     setActiveTabBtn(this.navMount, tabName);
     updateHeaderAuth(this.headerMount, {
@@ -304,13 +309,18 @@ class AppController {
     } else if (tabName === 'quizz') {
       this.quizzMount.classList.add('active');
       updateHeader(
-        "Entraînement Quizz Certification",
-        "Préparez l'épreuve QCM de 50 questions de la certification officielle Vibe Coding"
+        "Entraînement à l'épreuve QCM",
+        `${QUIZ_CONFIG.examQuestionCount} questions, ${QUIZ_THEMES.length} thèmes, réussite à ${QUIZ_CONFIG.examPassingScore}/${QUIZ_CONFIG.examQuestionCount} : entraînez-vous par thème, révisez vos erreurs et passez des examens blancs`
       );
       if (!this.initializedViews.has('quizz')) {
-        initQuizzView(this.quizzMount, QUIZ_DATA);
+        this.quizView = initQuizzView(
+          this.quizzMount,
+          { questions: QUIZ_QUESTIONS, themes: QUIZ_THEMES, config: QUIZ_CONFIG },
+          { onNavigate: (tab, param) => this.switchTab(tab, true, param) }
+        );
         this.initializedViews.add('quizz');
       }
+      this.quizView?.onShow();
     } else {
       this.glossaryMount.classList.add('active');
       updateHeader(

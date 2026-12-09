@@ -15,7 +15,7 @@ web
 - **Job to be done** :
   - Assimiler et retenir les concepts clés et le vocabulaire technique du Vibe Coding.
   - Copier-coller instantanément des prompts opérationnels éprouvés pour débloquer leurs agents IA.
-  - S'auto-évaluer via des séries de quizz chronométrées et un examen blanc de 50 questions pour valider leur préparation à la certification.
+  - S'entraîner à l'épreuve QCM de la certification (50 questions, 5 thèmes, réussite à 35/50) : séries par thème, révision des erreurs et examens blancs chronométrés.
 
 ## Product Purpose
 
@@ -29,7 +29,7 @@ web
 - Contrairement aux LMS traditionnels lourds ou aux documentations statiques dispersées, la plateforme réunit dans un outil web ultra-léger et immédiat :
   1. Un glossaire technique indexé sur les codes leçons du programme (`M1C1L1`...).
   2. Une bibliothèque de prompts de production directement exploitables.
-  3. Un simulateur de quizz interactif avec chronomètre, correction immédiate et examen blanc final.
+  3. Un entraînement au QCM de certification : séries par thème avec correction immédiate, révision des erreurs et examen blanc en conditions réelles.
   4. Une sélection d'outils et d'environnements IA indispensables.
 
 ## Operating Context
@@ -43,7 +43,7 @@ web
 ### Capacités confirmées
 - **Glossaire** : 57 termes avec filtres alphabétiques dynamiques, recherche textuelle instantanée et indexation par leçon.
 - **Prompts** : 13 prompts opérationnels de Vibe Coding prêts à l'emploi avec copie clipboard immédiate et toast de confirmation.
-- **Quizz & Examen blanc** : Séries modulaires de 10 questions + examen final de 50 questions aléatoires avec chronomètre de 60 secondes, feedback visuel immédiat et calcul de score certifiant (seuil 75%).
+- **Quizz & Examen blanc** : banque de 160 questions originales sur les 5 thèmes de l'épreuve. Entraînement par thème (10 questions, sans chrono, correction immédiate, retour arrière), révision des erreurs (une question sort après 2 réussites consécutives), examen blanc (50 questions, 10 par thème, 45 minutes, sans retour arrière ni correction avant la fin, réussite à 35/50), indicateur de préparation et reprise de session après rechargement.
 - **Outils** : Catalogue d'environnements et d'outils d'IA avec accès direct.
 - **Responsive 2026** : Menu burger plein écran en indigo `#18093B` sur mobile/tablette et barre d'onglets dédiée sur desktop.
 
@@ -61,9 +61,8 @@ web
 ## Evidence on Hand
 
 - Plan de cours officiel : `plan-formation-vibe-coding.md` (structure complète des modules 1 à 4).
-- Données du glossaire : `js/data/glossary.js`.
-- Données des prompts : `js/data/prompts.js`.
-- Données des quizz : `js/data/quizz.js`.
+- Données du glossaire, des prompts, des outils et du parcours : `data/app-data.js`.
+- Banque de questions et configuration du quizz : `data/quiz/` (voir `CLAUDE.md`).
 - Charte de style pédagogique : `brand_voice.md`.
 - Design System et Sidecar : `DESIGN.md` et `.impeccable/design.json`.
 
@@ -71,7 +70,7 @@ web
 
 1. **Zéro friction, accès en moins de 3 secondes** : Recherche instantanée au clavier (⌘K), copie de prompt immédiate, aucune latence de chargement.
 2. **Clarté pédagogique et utilité opérationnelle** : Chaque composant sert directement l'assimilation ou la pratique du code, sans ornementation parasite.
-3. **Modularité architecturale stricte** : Séparation nette entre données (`js/data/`), vues isolées (`components/`) et styles (`css/`).
+3. **Modularité architecturale stricte** : Séparation nette entre données (`data/`), vues isolées (`components/`) et styles (`css/`).
 4. **Ergonomie mobile sans concession** : Cibles tactiles ≥ 44px, typographie minimale de 16px sur les champs pour interdire le zoom forcé iOS, suppression des marges et ombres encombrantes sur smartphone.
 
 ## Accessibility & Inclusion

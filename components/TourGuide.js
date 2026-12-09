@@ -37,7 +37,7 @@ export function initTourGuide(options = {}) {
       targetSelector: '.tab-btn[data-tab="quizz"]',
       fallbackSelector: '#burgerMenuBtn',
       title: '4. Entraînement Quizz',
-      text: 'Entraînez-vous en conditions d\'examen : chrono 60s, raccourcis clavier [1-4], feedback explicatif immédiat et revue de vos erreurs.',
+      text: 'Entraînez-vous par thème avec correction immédiate, révisez vos erreurs et passez des examens blancs en conditions réelles (50 questions, 45 minutes).',
       placement: 'bottom'
     },
     {
