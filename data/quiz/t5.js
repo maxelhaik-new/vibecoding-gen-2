@@ -48,6 +48,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Les modèles sont régulièrement dépréciés. Un modèle de remplacement testé à l'avance évite une panne le jour de l'arrêt.",
+    glossary: 'Dépréciation'
   },
   {
     id: 't5-05', difficulty: 2,
@@ -60,6 +61,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "L'AI Act impose une obligation de transparence : une personne doit savoir qu'elle interagit avec un système d'IA, sauf si c'est évident.",
+    glossary: 'AI Act'
   },
   {
     id: 't5-06', difficulty: 2,
@@ -72,6 +74,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "L'AI Act suit une approche par les risques : certains usages sont interdits, d'autres très encadrés, d'autres soumis surtout à des obligations de transparence.",
+    glossary: 'AI Act'
   },
   {
     id: 't5-07', difficulty: 2,
@@ -84,6 +87,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Une IA peut reproduire ou amplifier les biais présents dans ses données ou ses consignes. Il faut tester le système sur des profils variés et garder un contrôle humain.",
+    glossary: 'Biais algorithmique'
   },
   {
     id: 't5-08', difficulty: 2,
@@ -108,6 +112,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Le texte alternatif permet aux lecteurs d'écran de décrire les images. Contraste suffisant, navigation au clavier et informations non limitées à la couleur sont d'autres bases.",
+    glossary: 'Accessibilité'
   },
   {
     id: 't5-10', difficulty: 2,
@@ -156,6 +161,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "La documentation et le changelog officiels sont les sources les plus fiables. L'IA, elle, ne connaît pas les évolutions postérieures à son entraînement.",
+    glossary: 'Veille technologique'
   },
   {
     id: 't5-14', difficulty: 2,
@@ -168,6 +174,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Un test sur un projet sans enjeu permet d'évaluer l'outil (fonctionnalités, coûts, limites) avant de l'adopter là où une erreur coûterait cher.",
+    glossary: 'Veille technologique'
   },
   {
     id: 't5-15', difficulty: 2,
@@ -180,6 +187,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Un choix d'outil se justifie par une comparaison technique : ce qu'il sait faire, ce qu'il coûte, sa fiabilité et ses contraintes.",
+    glossary: 'Benchmark'
   },
   {
     id: 't5-16', difficulty: 3,
@@ -205,6 +213,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Un benchmark mesure des performances sur des tests précis. Vos besoins réels peuvent différer : seul un essai sur vos tâches confirme le bon choix.",
+    glossary: 'Benchmark'
   },
   {
     id: 't5-18', difficulty: 2,
@@ -242,6 +251,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Signaler les contenus générés est une exigence de transparence, renforcée par l'AI Act pour certains contenus. Cela permet à l'utilisateur d'exercer son esprit critique.",
+    glossary: 'AI Act'
   },
   {
     id: 't5-21', difficulty: 3,
@@ -278,6 +288,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Le domaine évolue très rapidement. Une veille régulière permet d'adapter sa démarche aux nouvelles capacités, aux nouveaux prix et aux nouvelles règles.",
+    glossary: 'Veille technologique'
   },
   {
     id: 't5-24', difficulty: 2,
@@ -290,6 +301,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Connaître et noter les limites des outils (contexte, hallucinations, dépréciation, coûts) permet d'anticiper les risques et de justifier ses choix.",
+    glossary: 'Contexte (context window)'
   },
   {
     id: 't5-25', difficulty: 2,
@@ -302,6 +314,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Sans libellé (texte visible ou attribut accessible), un lecteur d'écran ne peut pas annoncer la fonction d'un bouton-icône.",
+    glossary: 'Accessibilité'
   },
   {
     id: 't5-26', difficulty: 3,
@@ -314,6 +327,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Être transparent sur les limites et prévoir un contrôle (humain ou automatique) protège les utilisateurs et votre responsabilité.",
+    glossary: 'Hallucination IA'
   },
   {
     id: 't5-27', difficulty: 2,
@@ -350,6 +364,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Quand une décision affecte une personne, une vérification humaine permet de corriger une erreur ou un biais du système avant qu'il ne cause un tort.",
+    glossary: 'Biais algorithmique'
   },
   {
     id: 't5-30', difficulty: 2,
@@ -387,5 +402,6 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Une veille efficace repose sur des sources choisies (documentation, blogs officiels, newsletters spécialisées) et un rendez-vous régulier, plutôt que sur un flux continu.",
+    glossary: 'Veille technologique'
   }
 ];

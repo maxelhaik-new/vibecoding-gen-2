@@ -41,7 +41,7 @@ web
 ## Capabilities and Constraints
 
 ### Capacités confirmées
-- **Glossaire** : 57 termes avec filtres alphabétiques dynamiques, recherche textuelle instantanée et indexation par leçon.
+- **Glossaire** : 85 termes avec filtres alphabétiques dynamiques, recherche textuelle instantanée et indexation par leçon.
 - **Prompts** : 13 prompts opérationnels de Vibe Coding prêts à l'emploi avec copie clipboard immédiate et toast de confirmation.
 - **Quizz & Examen blanc** : banque de 160 questions originales sur les 5 thèmes de l'épreuve. Entraînement par thème (10 questions, sans chrono, correction immédiate, retour arrière), révision des erreurs (une question sort après 2 réussites consécutives), examen blanc (50 questions, 10 par thème, 45 minutes, sans retour arrière ni correction avant la fin, réussite à 35/50), indicateur de préparation et reprise de session après rechargement.
 - **Outils** : Catalogue d'environnements et d'outils d'IA avec accès direct.

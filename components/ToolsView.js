@@ -5,15 +5,18 @@ export function initToolsView(container, toolsData, { initialQuery = '' } = {}) 
   let query = initialQuery || '';
   const searchIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`;
 
-  const toolSvgById = {
-    'google-ai-pro': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"></path></svg>`,
-    'google-ai-studio': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
-    'google-antigravity': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`,
-    'github': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>`,
-    'vercel': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 22 20 2 20 12 3"></polygon></svg>`,
-    'supabase': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>`,
-    'stripe': `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>`
-  };
+  // Logos officiels des outils (assets/tools/<id>.svg). Repli : initiale du nom.
+  const TOOL_LOGO_IDS = new Set([
+    'google-ai-pro', 'google-ai-studio', 'google-antigravity',
+    'github', 'vercel', 'supabase', 'stripe'
+  ]);
+
+  function toolLogo(t) {
+    if (TOOL_LOGO_IDS.has(t.id)) {
+      return `<img src="assets/tools/${escapeHtml(t.id)}.svg?v=20261210-tools-logos" alt="" width="20" height="20" loading="lazy" decoding="async">`;
+    }
+    return escapeHtml(String(t.name || '?').charAt(0).toUpperCase());
+  }
 
   function escapeHtml(str) {
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -79,7 +82,7 @@ export function initToolsView(container, toolsData, { initialQuery = '' } = {}) 
         <div>
           <div class="tool-card-header">
             <h2 class="tool-card-title">
-              <span class="tool-card-icon">${toolSvgById[t.id] || ''}</span>
+              <span class="tool-card-icon">${toolLogo(t)}</span>
               <span>${escapeHtml(t.name)}</span>
             </h2>
           </div>

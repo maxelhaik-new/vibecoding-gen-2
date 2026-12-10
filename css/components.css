@@ -552,17 +552,25 @@
 }
 
 .tool-card-icon {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-sm);
-  background: #F1F5F9;
+  background: var(--color-card-bg);
   color: var(--color-brand-purple);
+  font-size: 0.95rem;
+  font-weight: 800;
   border: 1px solid var(--color-border-dark);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   line-height: 1;
+}
+
+.tool-card-icon img {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 
 .tool-card-desc {

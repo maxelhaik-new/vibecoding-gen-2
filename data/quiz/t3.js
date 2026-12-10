@@ -24,6 +24,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "La clé anon est prévue pour le front-end : ce sont les règles RLS qui protègent les données. La clé service_role ignore ces règles ; elle ne doit vivre que côté serveur.",
+    glossary: 'Supabase'
   },
   {
     id: 't3-03', difficulty: 2,
@@ -36,6 +37,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Sans règle d'accès par utilisateur (RLS), une requête peut renvoyer toutes les lignes. C'est une fuite de données entre comptes.",
+    glossary: 'RLS (Row Level Security)'
   },
   {
     id: 't3-04', difficulty: 3,
@@ -48,6 +50,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Une fois la RLS activée, tout accès est refusé par défaut tant qu'aucune règle ne l'autorise. Une liste vide après activation signale souvent une règle manquante.",
+    glossary: 'RLS (Row Level Security)'
   },
   {
     id: 't3-05', difficulty: 3,
@@ -60,6 +63,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "auth.uid() renvoie l'identifiant de l'utilisateur connecté. La règle compare cet identifiant au propriétaire de la ligne : chacun n'accède qu'à ses données.",
+    glossary: 'RLS (Row Level Security)'
   },
   {
     id: 't3-06', difficulty: 2,
@@ -72,6 +76,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Masquer un lien ne protège rien. Une route privée doit vérifier que l'utilisateur est connecté et autorisé, et les données doivent être protégées côté base.",
+    glossary: 'Authentification / autorisation'
   },
   {
     id: 't3-07', difficulty: 2,
@@ -84,6 +89,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "L'interface n'est qu'une porte d'entrée parmi d'autres. Les droits doivent être vérifiés côté serveur ou base de données, là où l'action s'exécute.",
+    glossary: 'Authentification / autorisation'
   },
   {
     id: 't3-08', difficulty: 1,
@@ -109,6 +115,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Un mot de passe ne doit jamais être lisible, même par l'équipe. Un service d'authentification (comme Supabase Auth) gère leur stockage sécurisé.",
+    glossary: 'Authentification / autorisation'
   },
   {
     id: 't3-10', difficulty: 2,
@@ -147,6 +154,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Une donnée personnelle permet d'identifier une personne, directement ou indirectement : nom, e-mail, téléphone, adresse IP, identifiant de compte…",
+    glossary: 'RGPD'
   },
   {
     id: 't3-13', difficulty: 2,
@@ -159,6 +167,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "La minimisation impose de ne collecter que les données nécessaires à la finalité annoncée. Une donnée inutile est un risque sans bénéfice.",
+    glossary: 'Minimisation des données'
   },
   {
     id: 't3-14', difficulty: 2,
@@ -171,6 +180,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Le droit à l'effacement permet à une personne d'obtenir la suppression de ses données. L'application doit prévoir un moyen de traiter ces demandes.",
+    glossary: 'RGPD'
   },
   {
     id: 't3-15', difficulty: 2,
@@ -183,6 +193,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Les cookies non essentiels (publicité, suivi) nécessitent un consentement libre et préalable. Refuser doit être aussi simple qu'accepter.",
+    glossary: 'RGPD'
   },
   {
     id: 't3-16', difficulty: 2,
@@ -195,6 +206,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Le RGPD impose la transparence : les personnes doivent savoir quelles données sont collectées, pourquoi, combien de temps et comment exercer leurs droits.",
+    glossary: 'RGPD'
   },
   {
     id: 't3-17', difficulty: 2,
@@ -219,6 +231,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Envoyer des données personnelles à un service externe est un traitement soumis au RGPD. Il faut anonymiser, ou utiliser un service encadré, avec l'accord de son organisation.",
+    glossary: 'RGPD'
   },
   {
     id: 't3-19', difficulty: 3,
@@ -244,6 +257,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Une IA peut citer un paquet inexistant ou mal orthographié, que des attaquants enregistrent parfois. Vérifier la page officielle du paquet évite d'installer du code malveillant.",
+    glossary: 'Dépendance (paquet npm)'
   },
   {
     id: 't3-21', difficulty: 2,
@@ -280,6 +294,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Des documents personnels ne doivent pas être accessibles par simple lien. Un espace privé avec des règles par utilisateur protège ces fichiers.",
+    glossary: 'Bucket'
   },
   {
     id: 't3-24', difficulty: 3,
@@ -292,6 +307,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Sans cette vérification à l'insertion, un utilisateur malveillant pourrait attribuer des données à un autre compte. Les règles doivent couvrir la lecture comme l'écriture.",
+    glossary: 'RLS (Row Level Security)'
   },
   {
     id: 't3-25', difficulty: 2,
@@ -340,6 +356,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Les services qui traitent des données personnelles pour vous sont des sous-traitants. Vous restez responsable et devez choisir des prestataires offrant des garanties.",
+    glossary: 'RGPD'
   },
   {
     id: 't3-29', difficulty: 1,
@@ -352,6 +369,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Un mot de passe robuste et une réinitialisation par lien sécurisé sont des bases. Un mot de passe ne doit jamais circuler par e-mail.",
+    glossary: 'Authentification / autorisation'
   },
   {
     id: 't3-30', difficulty: 3,
@@ -364,6 +382,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "La clé publique est faite pour être visible. Ce sont les règles d'accès (RLS) de chaque table qui limitent ce qu'une requête peut lire ou modifier, quel que soit son point de départ.",
+    glossary: 'RLS (Row Level Security)'
   },
   {
     id: 't3-31', difficulty: 2,
@@ -376,6 +395,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Les données de santé font partie des catégories sensibles : leur traitement est en principe interdit sauf exceptions, avec des mesures de protection renforcées.",
+    glossary: 'RGPD'
   },
   {
     id: 't3-32', difficulty: 2,

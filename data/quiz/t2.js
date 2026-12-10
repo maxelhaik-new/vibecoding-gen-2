@@ -25,6 +25,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Un critère exploitable est observable et vérifiable par un test. « Réussie » ou « bonnes pratiques » ne permettent pas de savoir si le résultat est atteint.",
+    glossary: 'Critère de validation'
   },
   {
     id: 't2-03', difficulty: 2,
@@ -37,6 +38,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Sans limite explicite, l'IA peut élargir le périmètre. Préciser l'endroit à modifier et ce qui doit rester intact évite les changements non désirés.",
+    glossary: 'Périmètre (scope)'
   },
   {
     id: 't2-04', difficulty: 1,
@@ -49,6 +51,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Le contexte oriente les choix de l'IA : vocabulaire, niveau de détail, ergonomie, priorités. Une même demande donnera un meilleur résultat si l'IA sait à qui s'adresse l'application.",
+    glossary: 'Cadrage'
   },
   {
     id: 't2-06', difficulty: 1,
@@ -86,6 +89,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Une régression est le retour d'un défaut sur une partie qui fonctionnait. Tester les fonctionnalités clés après chaque changement permet de la repérer tôt.",
+    glossary: 'Régression'
   },
   {
     id: 't2-09', difficulty: 2,
@@ -98,6 +102,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Répéter la même demande produit souvent la même erreur. Il faut changer quelque chose : informations sur la cause, problème découpé, nouvelle session ou retour à une version qui fonctionnait.",
+    glossary: 'Itération'
   },
   {
     id: 't2-10', difficulty: 1,
@@ -148,6 +153,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Une user story formule un besoin : qui, quoi, pourquoi. Elle aide à prioriser les fonctionnalités et à rédiger des prompts centrés sur l'usage.",
+    glossary: 'User story'
   },
   {
     id: 't2-14', difficulty: 2,
@@ -160,6 +166,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Une première version doit couvrir les scénarios d'usage essentiels. On classe les besoins selon la valeur qu'ils apportent aux utilisateurs visés.",
+    glossary: 'MVP (Minimum Viable Product)'
   },
   {
     id: 't2-15', difficulty: 2,
@@ -172,6 +179,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Des contraintes explicites (gratuit, mobile d'abord, pas de nouvelle dépendance) évitent à l'IA de proposer une solution impossible à tenir dans votre cadre.",
+    glossary: 'Cadrage'
   },
   {
     id: 't2-16', difficulty: 2,
@@ -184,6 +192,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Un schéma rend visibles les étapes, les embranchements et les impasses. Il sert ensuite de base claire aux prompts de chaque écran.",
+    glossary: 'User flow'
   },
   {
     id: 't2-17', difficulty: 3,
@@ -296,6 +305,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Le vibe coding avance par cycles courts : une demande, un test, un ajustement. Chaque itération rapproche le produit du besoin initial.",
+    glossary: 'Itération'
   },
   {
     id: 't2-26', difficulty: 2,
@@ -321,6 +331,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Une contrainte efficace est précise et vérifiable. Les formules floues (« si possible », « comme tu le sens ») laissent l'IA interpréter.",
+    glossary: 'Périmètre (scope)'
   },
   {
     id: 't2-28', difficulty: 3,
@@ -359,6 +370,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Les scénarios d'usage du cadrage servent de référence : les rejouer après chaque itération montre si le produit reste aligné sur le besoin.",
+    glossary: 'Critère de validation'
   },
   {
     id: 't2-31', difficulty: 3,
@@ -395,6 +407,7 @@ export default [
       "Le thème sombre et l'espace personnel des notes"
     ],
     correctAnswer: 0,
-    explanation: "L'espace personnel dépend de la connexion : il affiche les notes de l'utilisateur connecté. Développées ensemble, un bug ne pourrait pas être attribué à l'une ou à l'autre. On construit et on teste la connexion, puis l'espace personnel ; les deux autres briques sont indépendantes."
+    explanation: "L'espace personnel dépend de la connexion : il affiche les notes de l'utilisateur connecté. Développées ensemble, un bug ne pourrait pas être attribué à l'une ou à l'autre. On construit et on teste la connexion, puis l'espace personnel ; les deux autres briques sont indépendantes.",
+    glossary: 'Itération'
   }
 ];

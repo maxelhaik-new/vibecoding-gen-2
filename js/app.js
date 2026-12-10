@@ -1,6 +1,6 @@
 // Main App Assembler - Platform Formation Vibe Coding (Standard 2026)
-import { GLOSSARY_DATA, PROMPTS_DATA, TOOLS_DATA, PARCOURS_DATA } from '../data/app-data.js?v=20261209-quiz-v1';
-import { QUIZ_QUESTIONS, QUIZ_THEMES, QUIZ_CONFIG } from '../data/quiz/index.js?v=20261209-quiz-v11';
+import { GLOSSARY_DATA, PROMPTS_DATA, TOOLS_DATA, PARCOURS_DATA } from '../data/app-data.js?v=20261210-quiz-v15';
+import { QUIZ_QUESTIONS, QUIZ_THEMES, QUIZ_CONFIG } from '../data/quiz/index.js?v=20261210-quiz-v15';
 import { supabase, signOutUser } from './supabaseClient.js?v=20261209-quiz-v1';
 import {
   renderHeader,
@@ -20,7 +20,7 @@ import {
   renderFooter,
   initAuthView,
   showToast
-} from '../components/index.js?v=20261209-quiz-v12';
+} from '../components/index.js?v=20261210-tools-logos';
 
 class AppController {
   constructor() {

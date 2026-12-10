@@ -22,7 +22,7 @@ export function initTourGuide(options = {}) {
     {
       targetSelector: '.tab-btn[data-tab="glossary"]',
       fallbackSelector: '#burgerMenuBtn',
-      title: '2. Le Glossaire (57 notions)',
+      title: '2. Le Glossaire (85 notions)',
       text: 'Tous les termes et acronymes clés (Context Window, RAG, Zero-Shot, System Prompt...) avec des définitions concrètes pour réviser sans ambiguïté.',
       placement: 'bottom'
     },

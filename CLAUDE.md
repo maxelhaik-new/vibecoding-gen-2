@@ -24,7 +24,8 @@ La langue de travail (UI, contenus, commits, docs) est le **français**.
 | `data/app-data.js` | Données hors quizz : `GLOSSARY_DATA`, `PROMPTS_DATA`, `TOOLS_DATA`, `PARCOURS_DATA`. |
 | `css/tokens.css`, `css/layout.css`, `css/components.css`, `css/quiz.css` | Design tokens, layout, composants ; styles du quizz dans `quiz.css` (classes `qz-*`). |
 | `tools/` | Outils Node sans dépendance : `validate-quiz-bank.mjs`, `check-similarity.mjs`, `serve.mjs` (serveur local). |
-| `assets/wemodo/` | Seul sous-dossier d'`assets/` utilisé par la plateforme (logos, favicons, réseaux sociaux, Qualiopi). |
+| `assets/wemodo/` | Logos, favicons, réseaux sociaux et Qualiopi de Wemodo. |
+| `assets/tools/` | Logos officiels des outils (`<id>.svg`, même `id` que dans `TOOLS_DATA`), affichés par `ToolsView.js` (liste `TOOL_LOGO_IDS`, repli sur l'initiale). Sources : Simple Icons et LobeHub Icons. Le reste d'`assets/` appartient au pipeline de slides. |
 | `supabase/` | `config.toml` + migrations SQL (tables `allowed_emails`, `profiles`, `parcours_homework_progress`, RPC `is_email_allowed`). |
 | `vercel.json` | Déploiement statique (`buildCommand: null`, `outputDirectory: "."`, `cleanUrls`). |
 | `PRODUCT.md`, `DESIGN.md`, `.impeccable/` | Brief produit, design system néo-brutaliste, critiques UI. |
@@ -54,7 +55,7 @@ Il n'y a ni tests unitaires ni linter. Pour la banque de questions : `node tools
 - Chaque vue exporte `initXxxView(container, data, options)` qui écrit son HTML via `innerHTML` puis branche ses listeners. `app.js` n'initialise une vue qu'au premier affichage (`initializedViews`) ; changer d'onglet ne fait que basculer la classe `.active` — **la vue cachée continue de tourner** (timers, listeners `window`). Le quizz expose `onShow()` / `onHide()`, appelés par `switchTab`, pour suspendre son chrono et ses raccourcis clavier.
 - Toujours échapper les données injectées dans du HTML (`escapeHtml` local à chaque composant).
 - Jamais de `confirm()` / `alert()` natifs : utiliser `confirmDialog()` de `components/ConfirmDialog.js` (renvoie une promesse ; `<dialog>` dans la page).
-- **Cache-busting manuel** via query string `?v=YYYYMMDD-…` sur les CSS/JS (`index.html`, imports de `js/app.js` et `components/index.js`). Version courante : `20261209-quiz-v1` (alignée partout sauf quelques imports internes historiques, ex. `./Toast.js` dans `PromptsView.js`). Après modification d'un fichier, bumper la version de ses imports.
+- **Cache-busting manuel** via query string `?v=YYYYMMDD-…` sur les CSS/JS (`index.html`, imports de `js/app.js` et `components/index.js`). Version courante : `20261210-quiz-v15` (alignée presque partout ; `20261210-tools-logos` pour `js/app.js`, `components/index.js`, `ToolsView.js` et `components.css` ; quelques imports internes historiques diffèrent, ex. `./Toast.js` dans `PromptsView.js`). Après modification d'un fichier, bumper la version de ses imports.
 - Design : respecter `DESIGN.md` (Midnight Fig `#18093B`, Electric Violet `#6634D9`, Sunny `#FFFF77` ; Plus Jakarta Sans / Inter / Cousine ; cibles tactiles ≥ 44px ; champs ≥ 16px sur mobile). Utiliser les variables de `css/tokens.css` plutôt que des couleurs en dur.
 - Responsive : barre d'onglets desktop (`TabNav.js`), menu plein écran < 1024px (`MobileMenu.js`). Toute nouvelle vue doit être ajoutée aux deux, à `index.html` (section de montage) et à `switchTab` dans `app.js`.
 
@@ -115,7 +116,7 @@ Les anciennes clés `vibecoding_quiz_scores_v1` / `_last_user` sont supprimées 
 ```
 Le thème est ajouté par `data/quiz/index.js` selon le fichier. 160 questions (32 par thème) au 2026-12-09. **Ne jamais afficher la taille de la banque aux apprenants** : on met en avant les séries de 10 (la barre de progression par thème reste).
 
-**Règles de rédaction** (contrôlées par `tools/validate-quiz-bank.mjs`) : une seule bonne réponse sans ambiguïté ; distracteurs plausibles et de **longueur comparable** (la bonne réponse ne doit pas être la plus longue dans plus de 35 % des questions) ; pas de « toutes / aucune des réponses » ni de double négation ; explication qui renvoie au cours ou au glossaire ; style factuel et concis (`brand_voice.md`) ; public non-développeur, niveau facile à moyen ; outils de référence : Claude Code, Supabase, GitHub, Vercel. Éviter « selon le cours » tant que la source de référence du cours n'est pas fixée.
+**Règles de rédaction** (contrôlées par `tools/validate-quiz-bank.mjs`) : une seule bonne réponse sans ambiguïté ; distracteurs plausibles et de **longueur comparable** (la bonne réponse ne doit pas être la plus longue dans plus de 35 % des questions) ; pas de « toutes / aucune des réponses » ni de double négation ; explication qui renvoie au cours ou au glossaire ; style factuel et concis (`brand_voice.md`) ; public non-développeur, niveau facile à moyen ; **agnostique côté agent** : jamais « Claude Code » seul, mais « votre agent de code » ou « un outil comme Claude Code, Codex ou Antigravity » ; de même pour les plateformes web : « une plateforme comme Bolt.new, Lovable ou Google AI Studio » ; outils de référence pour le reste : Supabase, GitHub, Vercel. Éviter « selon le cours » tant que la source de référence du cours n'est pas fixée.
 
 ## 5. Supabase (Parcours uniquement)
 

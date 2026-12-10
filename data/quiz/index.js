@@ -2,11 +2,11 @@
 // Toutes les questions sont originales. Contrôles : node tools/validate-quiz-bank.mjs
 // et node tools/check-similarity.mjs (voir CLAUDE.md).
 import { QUIZ_THEMES, QUIZ_CONFIG } from './config.js?v=20261209-quiz-v11';
-import T1 from './t1.js?v=20261209-quiz-v10';
-import T2 from './t2.js?v=20261209-quiz-v10';
-import T3 from './t3.js?v=20261209-quiz-v10';
-import T4 from './t4.js?v=20261209-quiz-v10';
-import T5 from './t5.js?v=20261209-quiz-v10';
+import T1 from './t1.js?v=20261210-quiz-v15';
+import T2 from './t2.js?v=20261210-quiz-v15';
+import T3 from './t3.js?v=20261210-quiz-v15';
+import T4 from './t4.js?v=20261210-quiz-v15';
+import T5 from './t5.js?v=20261210-quiz-v15';
 
 const withTheme = (list, theme) => list.map(q => ({ ...q, theme }));
 

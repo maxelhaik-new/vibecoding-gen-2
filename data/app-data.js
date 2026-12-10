@@ -2,6 +2,24 @@
 // Les questions du quizz sont dans data/quiz/.
 export const GLOSSARY_DATA = [
   {
+    "id": 82,
+    "word": "Accessibilité",
+    "statut": "Défini",
+    "category": "Méthode / Design",
+    "definition": "Conception d'une application utilisable par tous, y compris les personnes en situation de handicap (lecteur d'écran, contrastes, textes alternatifs).",
+    "ref": "M2C4L8 — Créer du contenu inclusif et accessible",
+    "module": "M2"
+  },
+  {
+    "id": 59,
+    "word": "Agent de code",
+    "statut": "Défini",
+    "category": "Concept IA",
+    "definition": "Assistant IA capable de lire les fichiers d'un projet, de les modifier et de lancer des commandes pour réaliser une tâche demandée en langage courant.",
+    "ref": "M2C1L5 — Comprendre le principe des agents IA",
+    "module": "M2"
+  },
+  {
     "id": 1,
     "word": "AGENTS.md",
     "statut": "Défini",
@@ -9,6 +27,15 @@ export const GLOSSARY_DATA = [
     "definition": "Fichier texte situé à la racine d'un projet, regroupant les consignes, les technologies autorisées et les règles de travail strictes à faire respecter par l'agent IA.",
     "ref": "M4C3L1 — La gestion des agents IA dans un IDE local",
     "module": "M4"
+  },
+  {
+    "id": 80,
+    "word": "AI Act",
+    "statut": "Défini",
+    "category": "Réglementation",
+    "definition": "Règlement européen sur l'IA qui classe les usages par niveau de risque et impose des obligations, comme informer qu'on échange avec une IA.",
+    "ref": "M2C4L4 — IA Act : comprendre la réglementation européenne",
+    "module": "M2"
   },
   {
     "id": 2,
@@ -29,6 +56,15 @@ export const GLOSSARY_DATA = [
     "module": "M4"
   },
   {
+    "id": 70,
+    "word": "Authentification / autorisation",
+    "statut": "Défini",
+    "category": "Sécurité web",
+    "definition": "L'authentification vérifie qui est l'utilisateur (connexion) ; l'autorisation décide ce qu'il a le droit de voir ou de faire.",
+    "ref": "M4C4L2 — Comprendre la gestion de session et l'identité utilisateur",
+    "module": "M4"
+  },
+  {
     "id": 4,
     "word": "Bac à sable (sandboxing)",
     "statut": "Non défini (Cité)",
@@ -45,6 +81,24 @@ export const GLOSSARY_DATA = [
     "definition": "Coulisses et partie serveur d'une application, chargées du traitement des données, des règles internes et des échanges avec la base de données.",
     "ref": "M1C3L1 — Différencier le Front-end et le Back-end",
     "module": "M1"
+  },
+  {
+    "id": 83,
+    "word": "Benchmark",
+    "statut": "Défini",
+    "category": "Concept IA / Métrique",
+    "definition": "Test standardisé qui compare les performances de plusieurs modèles ou outils sur les mêmes tâches pour les classer.",
+    "ref": "M2C1L6 — Panorama des modèles IA pour le code",
+    "module": "M2"
+  },
+  {
+    "id": 81,
+    "word": "Biais algorithmique",
+    "statut": "Défini",
+    "category": "Concept IA / Risque",
+    "definition": "Erreur systématique d'une IA qui favorise ou désavantage certains profils, souvent héritée des données qui ont servi à l'entraîner.",
+    "ref": "M2C4L6 — Comprendre l'enjeu des biais et discriminations algorithmiques",
+    "module": "M2"
   },
   {
     "id": 6,
@@ -72,6 +126,24 @@ export const GLOSSARY_DATA = [
     "definition": "Assistant IA capable de naviguer seul sur le web, d'interagir avec les éléments d'une page et de vérifier le fonctionnement d'une interface.",
     "ref": "M4C3L6 — Comprendre et utiliser un Browser Agent",
     "module": "M4"
+  },
+  {
+    "id": 74,
+    "word": "Bucket",
+    "statut": "Défini",
+    "category": "Stockage cloud",
+    "definition": "Espace de stockage en ligne qui regroupe des fichiers (images, documents), public ou privé selon les règles d'accès définies.",
+    "ref": "M5C2L3 — Récupérer le projet et connecter un bucket Supabase Storage",
+    "module": "M5"
+  },
+  {
+    "id": 64,
+    "word": "Cadrage",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Étape de préparation d'un projet qui fixe l'objectif, le public, les fonctionnalités et les contraintes (budget, délai, outils) avant de coder.",
+    "ref": "M2C2L3 — Créer un cahier des charges",
+    "module": "M2"
   },
   {
     "id": 9,
@@ -110,6 +182,15 @@ export const GLOSSARY_DATA = [
     "module": "M1"
   },
   {
+    "id": 60,
+    "word": "Critère de validation",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Résultat concret et vérifiable qui indique qu'une fonctionnalité est terminée, par exemple : « après l'inscription, l'utilisateur arrive sur son tableau de bord ».",
+    "ref": "M2C2L3 — Créer un cahier des charges",
+    "module": "M2"
+  },
+  {
     "id": 13,
     "word": "Cross-platform",
     "statut": "Défini",
@@ -135,6 +216,24 @@ export const GLOSSARY_DATA = [
     "definition": "Logiciel d'édition de code sur ordinateur qui intègre directement des assistants IA pour créer, corriger et faire évoluer des projets.",
     "ref": "M3C2L1 — Prise en main de Cursor pour le mobile",
     "module": "M3"
+  },
+  {
+    "id": 73,
+    "word": "Dépendance (paquet npm)",
+    "statut": "Défini",
+    "category": "Concept / Outil",
+    "definition": "Bibliothèque de code externe installée dans un projet pour réutiliser une fonctionnalité existante au lieu de la recoder.",
+    "ref": "M4C2L4 — Installer les dépendances et lancer son projet en local",
+    "module": "M4"
+  },
+  {
+    "id": 84,
+    "word": "Dépréciation",
+    "statut": "Défini",
+    "category": "Concept IA",
+    "definition": "Annonce par un éditeur qu'un modèle ou un outil ne sera plus maintenu puis sera arrêté à une date donnée, ce qui impose de migrer.",
+    "ref": "M2C1L6 — Panorama des modèles IA pour le code",
+    "module": "M2"
   },
   {
     "id": 16,
@@ -281,6 +380,15 @@ export const GLOSSARY_DATA = [
     "module": "M2"
   },
   {
+    "id": 66,
+    "word": "Itération",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Cycle court de travail (demander, tester, ajuster) répété pour améliorer une application pas à pas plutôt que tout construire d'un coup.",
+    "ref": "M2C3L7 — L'importance du process itératif en Vibe Coding",
+    "module": "M2"
+  },
+  {
     "id": 32,
     "word": "JavaScript (JS)",
     "statut": "Défini",
@@ -335,6 +443,24 @@ export const GLOSSARY_DATA = [
     "module": "M2"
   },
   {
+    "id": 58,
+    "word": "MCP (Model Context Protocol)",
+    "statut": "Défini",
+    "category": "Concept IA / Connecteur",
+    "definition": "Protocole standard qui relie un agent IA à un service externe (base de données, outil, API) pour qu'il puisse le consulter et agir dessus directement.",
+    "ref": "M4C3L4 — Connecter ses agents IA à Supabase via le MCP",
+    "module": "M4"
+  },
+  {
+    "id": 72,
+    "word": "Minimisation des données",
+    "statut": "Défini",
+    "category": "Réglementation",
+    "definition": "Principe du RGPD qui impose de ne collecter que les données strictement nécessaires au fonctionnement de l'application.",
+    "ref": "M2C5L3 — Sécuriser les données sensibles avec l'IA générative",
+    "module": "M2"
+  },
+  {
     "id": 38,
     "word": "Mode chat",
     "statut": "Défini",
@@ -362,6 +488,15 @@ export const GLOSSARY_DATA = [
     "module": "M4"
   },
   {
+    "id": 67,
+    "word": "MVP (Minimum Viable Product)",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Première version d'une application limitée aux fonctionnalités essentielles, pour la tester vite auprès de vrais utilisateurs.",
+    "ref": "M2C2L4 — Définir les besoins de son projet : MVP & Persona",
+    "module": "M2"
+  },
+  {
     "id": 41,
     "word": "No-code / low-code",
     "statut": "Défini",
@@ -378,6 +513,24 @@ export const GLOSSARY_DATA = [
     "definition": "Outil permettant d'exécuter du code JavaScript en coulisses sur un serveur ou un ordinateur, en dehors d'un simple navigateur web.",
     "ref": "M4C4L3 — Générer son premier serveur local (Node.js/Express)",
     "module": "M4"
+  },
+  {
+    "id": 79,
+    "word": "Nom de domaine / DNS",
+    "statut": "Défini",
+    "category": "Concept web",
+    "definition": "Adresse lisible d'un site (ex. monapp.fr) ; le DNS est l'annuaire qui relie cette adresse au serveur qui héberge l'application.",
+    "ref": "M3C5L6 — Connecter un nom de domaine personnalisé",
+    "module": "M3"
+  },
+  {
+    "id": 61,
+    "word": "Périmètre (scope)",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Limites d'un projet ou d'une demande : ce qui doit être fait et ce qui ne doit pas être touché. Le MVP en fixe le périmètre de départ.",
+    "ref": "M2C2L4 — Définir les besoins de son projet : MVP & Persona",
+    "module": "M2"
   },
   {
     "id": 43,
@@ -434,12 +587,30 @@ export const GLOSSARY_DATA = [
     "module": "M3"
   },
   {
+    "id": 78,
+    "word": "README",
+    "statut": "Défini",
+    "category": "Documentation",
+    "definition": "Fichier de présentation d'un projet qui explique à quoi il sert et comment l'installer, le configurer et le lancer.",
+    "ref": "M3C4L3 — Créer son compte et son premier Repository GitHub",
+    "module": "M3"
+  },
+  {
     "id": 49,
     "word": "Refactorisation (refactoring)",
     "statut": "Non défini (Cité)",
     "category": "Méthode de code",
     "definition": "Réorganisation et nettoyage du code source pour le rendre plus lisible et mieux structuré, sans en changer le fonctionnement visuel.",
     "ref": "M4C5L2 — Refactoriser son code avec l'agent",
+    "module": "M4"
+  },
+  {
+    "id": 62,
+    "word": "Régression",
+    "statut": "Défini",
+    "category": "Débogage",
+    "definition": "Bug qui apparaît dans une fonctionnalité qui marchait déjà, à la suite d'une modification faite ailleurs dans le code.",
+    "ref": "M4C2L6 — Réagir face à un bug : déboguer et transmettre une erreur à l'agent",
     "module": "M4"
   },
   {
@@ -450,6 +621,33 @@ export const GLOSSARY_DATA = [
     "definition": "Technique d'aménagement visuel permettant à un site de s'adapter automatiquement à la taille des écrans (smartphone, tablette, ordinateur).",
     "ref": "M2C2L3 — Modifier et affiner le design",
     "module": "M2"
+  },
+  {
+    "id": 71,
+    "word": "RGPD",
+    "statut": "Défini",
+    "category": "Réglementation",
+    "definition": "Règlement européen qui encadre la collecte et l'usage des données personnelles et donne des droits aux personnes (accès, suppression…).",
+    "ref": "M2C5L2 — Comprendre les défis et enjeux de la protection des données",
+    "module": "M2"
+  },
+  {
+    "id": 69,
+    "word": "RLS (Row Level Security)",
+    "statut": "Défini",
+    "category": "Sécurité / Base de données",
+    "definition": "Règles posées sur une table qui décident, ligne par ligne, quelles données chaque utilisateur peut lire ou modifier.",
+    "ref": "M4C4L6 — Comprendre l'importance critique du Row Level Security",
+    "module": "M4"
+  },
+  {
+    "id": 77,
+    "word": "Rollback",
+    "statut": "Défini",
+    "category": "Déploiement",
+    "definition": "Retour à une version précédente d'une application en ligne, pour rétablir vite le site quand une nouvelle version pose problème.",
+    "ref": "M3C5L5 — Modifier son projet et déployer une nouvelle version",
+    "module": "M3"
   },
   {
     "id": 51,
@@ -467,6 +665,15 @@ export const GLOSSARY_DATA = [
     "category": "Concept IA",
     "definition": "Second assistant IA démarré en arrière-plan pour accomplir une mission précise sans interrompre le travail principal.",
     "ref": "M4C3L4 — Les sous-agents et la parallélisation de tâches",
+    "module": "M4"
+  },
+  {
+    "id": 68,
+    "word": "Supabase",
+    "statut": "Défini",
+    "category": "Plateforme / Cloud",
+    "definition": "Service en ligne qui fournit à une application sa base de données, la connexion des utilisateurs et le stockage de fichiers, sans serveur à gérer.",
+    "ref": "M4C3L2 — Découvrir Supabase pour manipuler des données",
     "module": "M4"
   },
   {
@@ -497,6 +704,24 @@ export const GLOSSARY_DATA = [
     "module": "M1"
   },
   {
+    "id": 65,
+    "word": "User flow",
+    "statut": "Défini",
+    "category": "Méthode / Design",
+    "definition": "Enchaînement des écrans et des actions d'un utilisateur pour atteindre un objectif dans l'application, souvent représenté par un schéma.",
+    "ref": "M2C2L3 — Créer un cahier des charges",
+    "module": "M2"
+  },
+  {
+    "id": 63,
+    "word": "User story",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Phrase courte qui décrit un besoin du point de vue de l'utilisateur : « En tant que…, je veux…, afin de… ».",
+    "ref": "M2C2L5 — Définir les besoins de son projet : User Stories",
+    "module": "M2"
+  },
+  {
     "id": 56,
     "word": "v0 (by Vercel)",
     "statut": "Défini",
@@ -504,6 +729,33 @@ export const GLOSSARY_DATA = [
     "definition": "Outil web d'IA conçu par Vercel, capable de générer instantanément le code visuel d'interfaces web à partir d'une simple description.",
     "ref": "M2C4L1 — Prise en main de v0 by Vercel",
     "module": "M2"
+  },
+  {
+    "id": 76,
+    "word": "Variable d'environnement",
+    "statut": "Défini",
+    "category": "Sécurité / Configuration",
+    "definition": "Réglage (clé d'API, adresse de service) fourni à l'application par l'hébergeur ou le fichier .env, au lieu d'être écrit dans le code.",
+    "ref": "M3C6L5 — Injecter ses secrets en production : les variables d'environnement",
+    "module": "M3"
+  },
+  {
+    "id": 85,
+    "word": "Veille technologique",
+    "statut": "Défini",
+    "category": "Méthode",
+    "definition": "Suivi régulier de l'actualité des outils et des modèles d'IA à partir de sources fiables, pour adapter ses pratiques.",
+    "ref": "M1C4L2 — Qu'est-ce que la veille ?",
+    "module": "M1"
+  },
+  {
+    "id": 75,
+    "word": "Vercel",
+    "statut": "Défini",
+    "category": "Plateforme / Cloud",
+    "definition": "Hébergeur qui met en ligne une application à partir de son dépôt GitHub et la redéploie automatiquement à chaque nouvelle version.",
+    "ref": "M3C5L2 — Comprendre le déploiement : du repo à l'app en production",
+    "module": "M3"
   },
   {
     "id": 57,

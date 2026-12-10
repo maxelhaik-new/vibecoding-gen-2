@@ -115,6 +115,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Les variables d'environnement sont lues lors du déploiement. Une variable ajoutée après coup nécessite un nouveau déploiement.",
+    glossary: "Variable d'environnement"
   },
   {
     id: 't4-10', difficulty: 2,
@@ -140,6 +141,7 @@ export default [
     ],
     correctAnswer: 3,
     explanation: "Votre ordinateur peut ignorer la casse des noms de fichiers, contrairement aux serveurs de build. « Header.js » et « header.js » y sont deux fichiers différents.",
+    glossary: 'Vercel'
   },
   {
     id: 't4-12', difficulty: 2,
@@ -152,6 +154,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Les hébergeurs comme Vercel conservent les déploiements précédents. On peut en remettre un en ligne le temps de corriger le problème.",
+    glossary: 'Rollback'
   },
   {
     id: 't4-13', difficulty: 1,
@@ -253,6 +256,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Le README permet à une autre personne (ou à vous plus tard) d'installer, configurer et lancer le projet. Il ne contient jamais de secret.",
+    glossary: 'README'
   },
   {
     id: 't4-21', difficulty: 2,
@@ -328,6 +332,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Le domaine doit pointer vers l'hébergeur via des enregistrements DNS, et l'hébergeur doit connaître ce domaine pour servir l'application (avec HTTPS).",
+    glossary: 'Nom de domaine / DNS'
   },
   {
     id: 't4-27', difficulty: 3,
@@ -366,6 +371,7 @@ export default [
     ],
     correctAnswer: 1,
     explanation: "Plateforme utilisée, variables d'environnement, étapes et commandes : une procédure écrite rend le déploiement reproductible et transmissible.",
+    glossary: 'README'
   },
   {
     id: 't4-30', difficulty: 3,
@@ -404,5 +410,6 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Un service d'authentification gère les points délicats (stockage des mots de passe, sessions, réinitialisation) mieux qu'une solution improvisée.",
+    glossary: 'Supabase'
   }
 ];

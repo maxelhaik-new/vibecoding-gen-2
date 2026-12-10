@@ -57,13 +57,13 @@ export default [
     id: 't1-05', difficulty: 1,
     text: "Lequel de ces outils est un agent capable de modifier les fichiers d'un projet sur votre ordinateur ?",
     options: [
-      "Claude Code, lancé dans le terminal depuis le dossier du projet",
+      "Un outil comme Claude Code, Codex ou Antigravity, ouvert sur le projet",
       "Un moteur de recherche qui affiche des extraits de documentation",
       "Un traitement de texte doté d'un correcteur orthographique automatique",
       "Une application de prise de notes synchronisée avec le cloud"
     ],
     correctAnswer: 0,
-    explanation: "Un agent de code comme Claude Code travaille dans le dossier du projet : il lit les fichiers, les modifie et peut lancer des commandes, avec votre autorisation.",
+    explanation: "Un agent de code travaille dans le dossier du projet : il lit les fichiers, les modifie et peut lancer des commandes, avec votre autorisation.",
     glossary: 'Terminal / CLI'
   },
   {
@@ -120,15 +120,16 @@ export default [
   },
   {
     id: 't1-10', difficulty: 2,
-    text: "Vous voulez que Claude Code consulte directement les tables de votre base Supabase. Que mettez-vous en place ?",
+    text: "Vous voulez que votre agent de code (Claude Code, Codex, Antigravity…) consulte directement les tables de votre base Supabase. Que mettez-vous en place ?",
     options: [
       "Un export manuel des tables en fichier texte, recopié dans chaque message",
-      "Un serveur MCP qui relie Claude Code à votre projet Supabase",
+      "Un serveur MCP qui relie l'agent de code à votre projet Supabase",
       "Une nouvelle colonne dans chaque table, réservée aux échanges avec l'IA",
       "Un second compte Supabase créé spécialement pour l'agent de code"
     ],
     correctAnswer: 1,
     explanation: "Un serveur MCP donne à l'agent un accès outillé à un service externe : il peut alors lire la structure et les données de la base sans copier-coller.",
+    glossary: 'MCP (Model Context Protocol)'
   },
   {
     id: 't1-11', difficulty: 1,
@@ -158,19 +159,20 @@ export default [
   },
   {
     id: 't1-13', difficulty: 2,
-    text: "Claude Code annonce : « Le bug est corrigé. » Quelle est la bonne réaction ?",
+    text: "Votre agent de code annonce : « Le bug est corrigé. » Quelle est la bonne réaction ?",
     options: [
       "Vérifier vous-même dans l'application que le problème a disparu",
       "Considérer le bug comme résolu et passer à la fonctionnalité suivante",
-      "Demander à Claude de confirmer une seconde fois que le bug est corrigé",
+      "Demander à l'agent de confirmer une seconde fois que le bug est corrigé",
       "Mettre l'application en ligne pour que les utilisateurs testent la correction"
     ],
     correctAnswer: 0,
     explanation: "L'agent peut se tromper sur le résultat de son propre travail. Seul un test réel dans l'application confirme qu'une correction fonctionne.",
+    glossary: 'Hallucination IA'
   },
   {
     id: 't1-14', difficulty: 2,
-    text: "Quelle différence principale entre un outil web comme Lovable et un agent local comme Claude Code ?",
+    text: "Quelle différence principale entre un outil web (Bolt.new, Lovable, Google AI Studio…) et un agent de code local (Claude Code, Codex, Antigravity…) ?",
     options: [
       "L'outil web écrit du code, alors que l'agent local ne fait que le relire",
       "L'outil web génère l'application en ligne, l'agent local travaille sur vos fichiers",
@@ -192,6 +194,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Un agent dispose d'outils : lire et écrire des fichiers, exécuter des commandes, chercher dans le code ou sur le web. C'est ce qui lui permet d'agir au-delà de la conversation.",
+    glossary: 'Agent de code'
   },
   {
     id: 't1-16', difficulty: 3,
@@ -256,6 +259,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "Relire les fichiers touchés et les changements permet de repérer une modification hors sujet ou trop large avant qu'elle ne casse autre chose.",
+    glossary: 'Agent de code'
   },
   {
     id: 't1-22', difficulty: 1,
@@ -307,6 +311,7 @@ export default [
     ],
     correctAnswer: 0,
     explanation: "L'agent travaille directement dans le projet : il modifie les bons fichiers, lance l'application et lit les erreurs. Il peut toujours se tromper, d'où l'importance de tester.",
+    glossary: 'Agent de code'
   },
   {
     id: 't1-26', difficulty: 2,
@@ -332,6 +337,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "Sans nouvel élément (message d'erreur précis, étapes pour reproduire, documentation), l'agent reformule la même piste. Il faut changer de stratégie plutôt que répéter la demande.",
+    glossary: 'Agent de code'
   },
   {
     id: 't1-28', difficulty: 1,
@@ -361,7 +367,7 @@ export default [
   },
   {
     id: 't1-30', difficulty: 2,
-    text: "Quel est le principal intérêt d'une plateforme comme Bolt.new pour démarrer un projet ?",
+    text: "Quel est le principal intérêt d'une plateforme comme Bolt.new, Lovable ou Google AI Studio pour démarrer un projet ?",
     options: [
       "Elle remplace l'hébergeur et la base de données par un seul fichier local",
       "Elle génère rapidement un premier prototype à partir d'une description",
@@ -383,6 +389,7 @@ export default [
     ],
     correctAnswer: 2,
     explanation: "L'agent explore le projet avec ses outils de recherche (noms de fichiers, mots-clés, textes affichés à l'écran) avant de modifier le bon endroit.",
+    glossary: 'Agent de code'
   },
   {
     id: 't1-32', difficulty: 3,
