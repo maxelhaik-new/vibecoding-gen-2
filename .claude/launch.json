@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "plateforme",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["/Users/maximeelhaik/Documents/VIBE CODING GENERATION/tools/serve.mjs", "8000"],
+      "port": 8000
+    }
+  ]
+}
